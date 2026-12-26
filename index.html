@@ -852,7 +852,9 @@
                             <p class="subtitle" style="margin-bottom: 0; font-size: 0.9rem;">Holdfázis, évszakhoz igazított fókusz és racionális gyűjtési / metszési útmutató</p>
                         </div>
                         <div class="lunar-date-controls">
-                            <input type="date" id="lunarDateInput">
+                            <button type="button" id="lunarPrevBtn" class="secondary-btn" aria-label="Előző nap">◀</button>
+                            <input type="date" id="lunarDateInput" aria-label="Holdnaptár dátuma">
+                            <button type="button" id="lunarNextBtn" class="secondary-btn" aria-label="Következő nap">▶</button>
                             <button type="button" id="lunarTodayBtn" class="secondary-btn">Ma</button>
                         </div>
                     </div>
@@ -878,11 +880,11 @@
 
                 <div class="lunar-advice-grid">
                     <div class="lunar-panel">
-                        <h3>✂️ Mit érdemes metszeni ma?</h3>
+                        <h3>✂️ Mit érdemes metszeni a kiválasztott napon?</h3>
                         <ul id="lunarPruneList" class="lunar-list"></ul>
                     </div>
                     <div class="lunar-panel">
-                        <h3>🧺 Mit érdemes gyűjteni / átnézni ma?</h3>
+                        <h3>🧺 Mit érdemes gyűjteni / átnézni a kiválasztott napon?</h3>
                         <ul id="lunarHarvestList" class="lunar-list"></ul>
                         <div id="lunarPlantJump" class="lunar-quick-jump"></div>
                     </div>
@@ -901,7 +903,7 @@
                                 <tr>
                                     <th>Dátum</th>
                                     <th>Holdfázis</th>
-                                    <th>Fókusz</th>
+                                    <th>Évszak</th>
                                     <th>Ajánlott fókuszteendő</th>
                                 </tr>
                             </thead>
@@ -3022,8 +3024,9 @@
 
             // HOLDNAPTÁR LOGIKA
             const SYNODIC_MONTH = 29.53058867;
-            const KNOWN_NEW_MOON_UTC = Date.UTC(2000, 0, 6, 18, 14, 0);
             const lunarDateInput = document.getElementById("lunarDateInput");
+            const lunarPrevBtn = document.getElementById("lunarPrevBtn");
+            const lunarNextBtn = document.getElementById("lunarNextBtn");
             const lunarTodayBtn = document.getElementById("lunarTodayBtn");
             const lunarPhaseTitle = document.getElementById("lunarPhaseTitle");
             const lunarAgeText = document.getElementById("lunarAgeText");
@@ -3054,7 +3057,7 @@
                         tableFocus: "Téli fagyöngy / gyökér / raktár",
                         pruneWaxing: [
                             "Kizárólag fagymentes napokon végezz egészségügyi vagy ritkító metszést (elhalt, sérült, beteg ágrészek eltávolítása tiszta ollóval).",
-                            "Kerüld a friss, erős metszést fagyveszélyben vagy csonthéjasoknál a kora tavaszi rügyfakadás előtti időszakig."
+                            "Kerüld az erős metszést fagyveszélyben. A csonthéjasokat (szilva, meggy, cseresznye, barack) ne télen metszd: náluk a rügyfakadás utáni, tavaszi–nyári időszak biztonságosabb a betegségek szempontjából."
                         ],
                         pruneWaning: [
                             "Fagymentes, szélcsendesebb napokon ritkító és alakító metszés a lombhullott fás szárú növényeken, mérsékeltebb nedvnyomás mellett.",
@@ -3084,7 +3087,7 @@
                             "Elhalt vagy fagykáros részek eltávolítása a hajtások megindulása mentén."
                         ],
                         pruneWaning: [
-                            "Ritkító és visszavágó metszés a nyári virágzású cserjéken és évelőkön, hogy hamarabb záródjanak a metszési felületek.",
+                            "A nyáron virágzó cserjék fő metszése kora tavasszal, rügyfakadás előtt időszerű; májusban már csak enyhe igazítást végezz, hogy ne vedd el a virágzást.",
                             "Évelő ágyások gyomlálása és talajlazítása a felesleges nedvesség elvezetésére."
                         ],
                         harvestWaxing: [
@@ -3092,7 +3095,7 @@
                             "Korai tavaszi virágok (például tavaszi kankalin – csak termesztett állományból, kökényvirág) száraz, napos időben."
                         ],
                         harvestWaning: [
-                            "Fiatal, sima kéregű hajtások kérge (például tölgyfakéreg, fűzfakéreg, mezei szil – a kutyabenge kérgét szárítás és érlelés után használd).",
+                            "Fiatal, sima kéregű hajtások kérge (például tölgyfakéreg, fűzfakéreg, mezei szil – a kutyabenge kérgét szárítás és érlelés után használd). Kérget csak levágott ágakról gyűjts, élő törzset soha ne gyűrűzz körbe, mert az a fa pusztulásához vezet.",
                             "Tavaszi gyökerek és gyökértörzsek (például gyermekláncfű, gyömbérgyökerű szegfűszeg, torma) begyűjtése."
                         ],
                         recommendedPlantNames: ["Medvehagyma", "Csalán (Nagy csalán)", "Tölgyfakéreg (Kocsányos és kocsánytalan tölgy)", "Fűzfakéreg (Csere- és fehér fűz)", "Kankalin (Tavaszi kankalin)", "Mezei szil (Szilfakéreg)"]
@@ -3111,7 +3114,7 @@
                             "Kerüld a nagy sebfelületű visszavágást a legmelegebb, déli órákban."
                         ],
                         pruneWaning: [
-                            "Erősebb visszavágás és ritkítás a dúsan növő hajtásokon, a szellőzés javítására és a szárítandó drogok kíméletesebb kezelésére.",
+                            "Ritkítás a dúsan növő hajtásokon a szellőzés javítására – de hőhullámban és aszályban halaszd el az erősebb visszavágást, mert ilyenkor a növény nehezebben regenerálódik.",
                             "Túlzottan elburjánzó hajtások visszafogása a tövek körül."
                         ],
                         harvestWaxing: [
@@ -3137,7 +3140,7 @@
                         "Őszi talajápolás és komposztbedolgozás a nyugalmi időszak előtt."
                     ],
                     pruneWaning: [
-                        "Fő őszi ritkító és visszavágó munkák a lelassuló nedvkeringés mellett.",
+                        "Ősszel csak az elhalt, beteg és sérült részeket távolítsd el: az erős visszavágás friss hajtást indíthat, ami a fagyokig nem fásodik be. A fő metszést hagyd a tél végére, kora tavaszra.",
                         "Elhalt hajtások eltávolítása és az ágyások megtisztítása a telelő kártevőktől."
                     ],
                     harvestWaxing: [
@@ -3152,59 +3155,104 @@
                 };
             }
 
+            // A Hold és a Nap ekliptikai hosszúságának különbsége (elongáció)
+            // fokban, 0 = újhold, 90 = első negyed, 180 = telihold, 270 = utolsó
+            // negyed. Alacsony pontosságú csillagászati közelítés (Meeus alapján),
+            // amely a fázisnapokat a valós időpontokhoz képest néhány órán belül adja.
+            function getMoonElongation(utcMs) {
+                const rad = deg => deg * Math.PI / 180;
+                const norm360 = deg => ((deg % 360) + 360) % 360;
+                const julianDay = utcMs / 86400000 + 2440587.5;
+                const t = (julianDay - 2451545) / 36525;
+
+                const sunMeanLon = 280.46646 + t * (36000.76983 + 0.0003032 * t);
+                const sunAnomaly = 357.52911 + t * (35999.05029 - 0.0001537 * t);
+                const sunCorrection =
+                    (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(rad(sunAnomaly)) +
+                    (0.019993 - 0.000101 * t) * Math.sin(rad(2 * sunAnomaly)) +
+                    0.000289 * Math.sin(rad(3 * sunAnomaly));
+                const sunLon = sunMeanLon + sunCorrection;
+
+                const moonMeanLon = 218.3164477 + 481267.88123421 * t;
+                const meanElongation = 297.8501921 + 445267.1114034 * t;
+                const moonAnomaly = 134.9633964 + 477198.8675055 * t;
+                const argumentOfLatitude = 93.2720950 + 483202.0175233 * t;
+                const moonLon = moonMeanLon +
+                    6.289 * Math.sin(rad(moonAnomaly)) +
+                    1.274 * Math.sin(rad(2 * meanElongation - moonAnomaly)) +
+                    0.658 * Math.sin(rad(2 * meanElongation)) +
+                    0.214 * Math.sin(rad(2 * moonAnomaly)) -
+                    0.186 * Math.sin(rad(sunAnomaly)) -
+                    0.114 * Math.sin(rad(2 * argumentOfLatitude));
+
+                return norm360(moonLon - sunLon);
+            }
+
             function getLunarInfoForDate(dateStr) {
                 const parts = dateStr.split("-").map(Number);
                 const month = parts[1];
-                const utcNoon = Date.UTC(parts[0], month - 1, parts[2], 12, 0, 0);
-                const daysSince = (utcNoon - KNOWN_NEW_MOON_UTC) / 86400000;
-                const age = ((daysSince % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
-                const illumination = Math.round(((1 - Math.cos((age / SYNODIC_MONTH) * 2 * Math.PI)) / 2) * 100);
-                const waxing = age < SYNODIC_MONTH / 2;
+                // A kiválasztott nap délben (UTC) érvényes fázis; setUTCFullYear,
+                // hogy a 100 alatti évek se csússzanak át az 1900-as évekre.
+                const noon = new Date(Date.UTC(2000, month - 1, parts[2], 12, 0, 0));
+                noon.setUTCFullYear(parts[0]);
+                const utcNoon = noon.getTime();
 
-                let phaseName = "";
-                let phaseIcon = "";
-                if (age < 1.85 || age >= SYNODIC_MONTH - 1.85) {
-                    phaseName = "Újhold";
-                    phaseIcon = "🌑";
-                } else if (age < 7.38) {
-                    phaseName = "Növekvő sarló";
-                    phaseIcon = "🌒";
-                } else if (age < 11.07) {
-                    phaseName = "Első negyed";
-                    phaseIcon = "🌓";
-                } else if (age < 14.77) {
-                    phaseName = "Növekvő hold";
-                    phaseIcon = "🌔";
-                } else if (age < 16.61) {
-                    phaseName = "Telihold";
-                    phaseIcon = "🌕";
-                } else if (age < 22.15) {
-                    phaseName = "Fogyó hold";
-                    phaseIcon = "🌖";
-                } else if (age < 25.84) {
-                    phaseName = "Utolsó negyed";
-                    phaseIcon = "🌗";
-                } else {
-                    phaseName = "Fogyó sarló";
-                    phaseIcon = "🌘";
-                }
+                const elongation = getMoonElongation(utcNoon);
+                const age = elongation / 360 * SYNODIC_MONTH;
+                const illumination = Math.round(((1 - Math.cos(elongation * Math.PI / 180)) / 2) * 100);
+                const waxing = elongation < 180;
+
+                // Nyolc, egyenlő szélességű fázissáv, a fő fázisok körül középpontozva.
+                const phaseNames = ["Újhold", "Növekvő sarló", "Első negyed", "Növekvő hold", "Telihold", "Fogyó hold", "Utolsó negyed", "Fogyó sarló"];
+                const phaseIcons = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+                const phaseIndex = Math.floor(((elongation + 22.5) % 360) / 45);
+                const phaseName = phaseNames[phaseIndex];
+                const phaseIcon = phaseIcons[phaseIndex];
+
+                // Következő fő fázisok dátuma: átlagos napi elongációnövekedésből
+                // induló becslés, majd néhány iterációval pontosítva a tényleges
+                // elongációfüggvényre (a Hold sebessége földközelben nagyobb).
+                const degreesPerDay = 360 / SYNODIC_MONTH;
+                const dateAtElongation = target => {
+                    const diff = ((target - elongation) % 360 + 360) % 360;
+                    let ms = utcNoon + (diff / degreesPerDay) * 86400000;
+                    for (let i = 0; i < 5; i++) {
+                        const signedDiff = ((target - getMoonElongation(ms) + 540) % 360) - 180;
+                        ms += (signedDiff / degreesPerDay) * 86400000;
+                    }
+                    return new Date(ms);
+                };
+                const nextNewMoon = dateAtElongation(0);
+                const nextFullMoon = dateAtElongation(180);
+                const mainPhases = [
+                    { name: "Újhold", date: nextNewMoon },
+                    { name: "Első negyed", date: dateAtElongation(90) },
+                    { name: "Telihold", date: nextFullMoon },
+                    { name: "Utolsó negyed", date: dateAtElongation(270) }
+                ].sort((a, b) => a.date - b.date);
+                const nextMainPhase = mainPhases[0];
 
                 const season = getSeasonProfile(month);
                 const pruneItems = waxing ? season.pruneWaxing : season.pruneWaning;
                 const harvestItems = waxing ? season.harvestWaxing : season.harvestWaning;
 
                 const cautionItems = [
-                    "A holdnaptár csak kiegészítő támpont – a tényleges gyűjtési és metszési munkát mindig az adott hónap növényfenológiája, a talajfagy és az időjárás dönti el.",
+                    "A holdnaptár csak kiegészítő támpont – a tényleges gyűjtési és metszési munkát mindig az adott hónap növényfenológiája, a talajfagy és az időjárás dönti el. A holdfázis metszésre és gyűjtésre gyakorolt hatása hagyomány, tudományosan nem igazolt.",
                     "Mindig ellenőrizd a faj védettségét (például tavaszi kankalin, homoki szalmagyopár, keserű vidrafű), és zárd ki a mérgező vagy könnyen összetéveszthető fajokat.",
+                    "Metszéskor tiszta, éles szerszámmal dolgozz, és beteg ágrész után fertőtlenítsd az ollót (például alkohollal), hogy ne hurcold át a fertőzést a következő növényre.",
                     "Tartsd be a hatóanyagokhoz igazított elkészítési módot (például hideg áztatás a nyálkaanyagoknál és a fagyöngynél, forrázás/főzés a teáknál) és az ellenjavallatokat."
                 ];
 
                 return {
                     age,
+                    elongation,
                     illumination,
                     waxing,
                     phaseName,
                     phaseIcon,
+                    nextNewMoon,
+                    nextFullMoon,
+                    nextMainPhase,
                     season,
                     pruneItems,
                     harvestItems,
@@ -3218,13 +3266,17 @@
                 }
                 const info = getLunarInfoForDate(lunarDateInput.value);
 
+                const formatHuDate = d => d.toLocaleDateString("hu-HU", { month: "short", day: "numeric" });
                 lunarPhaseTitle.textContent = `${info.phaseIcon} ${info.phaseName}`;
-                lunarAgeText.textContent = `Holdkor: ${info.age.toFixed(1)} nap • Megvilágítottság: ~${info.illumination}%`;
+                lunarAgeText.innerHTML =
+                    `Holdkor: ~${info.age.toLocaleString("hu-HU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} nap • Megvilágítottság: ~${info.illumination}%<br>` +
+                    `Következő fő fázis: ${info.nextMainPhase.name} kb. ${formatHuDate(info.nextMainPhase.date)} • ` +
+                    `Újhold kb. ${formatHuDate(info.nextNewMoon)} • Telihold kb. ${formatHuDate(info.nextFullMoon)}`;
 
                 lunarTrendTitle.textContent = `${info.season.seasonName} • ${info.waxing ? "Növekvő" : "Fogyó"} hold`;
                 lunarTrendSub.textContent = info.waxing
-                    ? "Növekvő holdfázis – óvatosabb, célzott munkák és meglévő készletek / friss évszakos részek kezelése."
-                    : "Fogyó holdfázis – visszahúzódó nedvkeringés, metszéshez, gyökér- és tárolási teendőkhöz kedvezőbb ív.";
+                    ? "Növekvő holdfázis – a hagyomány szerint a friss, föld feletti részek gyűjtésének és az óvatosabb, célzott munkáknak kedvez."
+                    : "Fogyó holdfázis – a hagyomány szerint metszéshez, gyökérmunkához és tárolási teendőkhöz kedvezőbb ív.";
 
                 lunarFocusTitle.textContent = info.season.focusLabel;
                 lunarFocusSub.textContent = info.season.focusSub;
@@ -3235,8 +3287,7 @@
 
                 const matchingPlants = info.season.recommendedPlantNames
                     .map(name => novenyekAdatbazis.find(p => p.nev === name))
-                    .filter(Boolean)
-                    .slice(0, 4);
+                    .filter(Boolean);
 
                 lunarPlantJump.innerHTML = matchingPlants.map(p =>
                     `<button type="button" class="filter-btn" data-plant-name="${p.nev.replace(/"/g, "&quot;")}">${p.nev}</button>`
@@ -3250,18 +3301,20 @@
                 });
 
                 const parts = lunarDateInput.value.split("-").map(Number);
-                const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                const baseDate = new Date(2000, parts[1] - 1, parts[2]);
+                baseDate.setFullYear(parts[0]);
                 let rowsHtml = "";
                 for (let i = 0; i < 7; i++) {
                     const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + i);
                     const ds = formatLocalDateInput(d);
                     const dayInfo = getLunarInfoForDate(ds);
                     const mainAction = dayInfo.waxing
-                        ? `Növekvő hold • ${dayInfo.season.tableFocus}`
-                        : `Fogyó hold • ${dayInfo.season.tableFocus}`;
+                        ? `Friss részek gyűjtése, óvatos igazítás • ${dayInfo.season.tableFocus}`
+                        : `Metszés, gyökér- és tárolási munkák • ${dayInfo.season.tableFocus}`;
+                    const dateLabel = d.toLocaleDateString("hu-HU", { year: "numeric", month: "short", day: "numeric", weekday: "short" });
                     rowsHtml += `
                         <tr>
-                            <td><strong>${ds}</strong></td>
+                            <td><strong>${dateLabel}</strong>${i === 0 ? " (kiválasztott nap)" : ""}</td>
                             <td>${dayInfo.phaseIcon} ${dayInfo.phaseName} (${dayInfo.illumination}%)</td>
                             <td>${dayInfo.season.seasonName}</td>
                             <td>${mainAction}</td>
@@ -3271,8 +3324,18 @@
                 lunarUpcomingBody.innerHTML = rowsHtml;
             }
 
+            function shiftLunarDate(days) {
+                const parts = (lunarDateInput.value || formatLocalDateInput(new Date())).split("-").map(Number);
+                const d = new Date(2000, parts[1] - 1, parts[2] + days);
+                d.setFullYear(parts[0]);
+                lunarDateInput.value = formatLocalDateInput(d);
+                renderLunarCalendar();
+            }
+
             lunarDateInput.value = formatLocalDateInput(new Date());
             lunarDateInput.addEventListener("change", renderLunarCalendar);
+            lunarPrevBtn.addEventListener("click", () => shiftLunarDate(-1));
+            lunarNextBtn.addEventListener("click", () => shiftLunarDate(1));
             lunarTodayBtn.addEventListener("click", () => {
                 lunarDateInput.value = formatLocalDateInput(new Date());
                 renderLunarCalendar();
