@@ -530,6 +530,31 @@
             white-space: pre-line;
         }
 
+        .quiz-photo {
+            margin: 0 0 20px;
+        }
+
+        .quiz-photo img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: var(--bg);
+            display: block;
+        }
+
+        .quiz-photo figcaption {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.35;
+        }
+
+        .quiz-photo figcaption a {
+            color: var(--text-muted);
+            text-decoration: underline;
+        }
+
         .quiz-options {
             display: flex;
             flex-direction: column;
@@ -895,6 +920,7 @@
                         <button class="level-btn active" data-level="1">1. Kezdő (Gyűjtő)</button>
                         <button class="level-btn" data-level="2">2. Haladó (Herbárius)</button>
                         <button class="level-btn" data-level="3">3. Mester (Farmakognózia)</button>
+                        <button class="level-btn" data-level="4">4. Fotós felismerő 📷</button>
                     </div>
                     <div class="quiz-progress-info">
                         Kérdés: <strong id="questionCounter">1 / 10</strong> | Találat: <strong id="scoreText">0</strong>
@@ -908,6 +934,10 @@
                 <div id="activeQuizBlock">
                     <div id="quizBadge" class="quiz-badge">1. Szint – Gyógyhatás felismerése</div>
                     <div id="quizQuestion" class="quiz-question">Kérdés betöltése...</div>
+                    <figure id="quizPhotoBlock" class="quiz-photo hidden">
+                        <img id="quizPhoto" alt="Felismérendő gyógynövény fotója">
+                        <figcaption id="quizPhotoCredit"></figcaption>
+                    </figure>
                     <div id="quizOptions" class="quiz-options"></div>
                     <div id="quizFeedback" class="quiz-feedback hidden"></div>
 
@@ -3250,6 +3280,7 @@
 
             // KVÍZ LOGIKA
             const QUESTIONS_PER_ROUND = 10;
+            const MAX_LEVEL = 4;
             const levelButtons = document.querySelectorAll(".level-btn");
             const questionCounter = document.getElementById("questionCounter");
             const scoreText = document.getElementById("scoreText");
@@ -3258,6 +3289,9 @@
             const activeQuizBlock = document.getElementById("activeQuizBlock");
             const quizBadge = document.getElementById("quizBadge");
             const quizQuestion = document.getElementById("quizQuestion");
+            const quizPhotoBlock = document.getElementById("quizPhotoBlock");
+            const quizPhoto = document.getElementById("quizPhoto");
+            const quizPhotoCredit = document.getElementById("quizPhotoCredit");
             const quizOptions = document.getElementById("quizOptions");
             const quizFeedback = document.getElementById("quizFeedback");
             const nextQuestionBtn = document.getElementById("nextQuestionBtn");
@@ -3296,6 +3330,12 @@
                     { min: 4, max: 6, icon: "⚗️", title: "Drogismerő", desc: "Jó úton jársz: a legfontosabb illóolajokat, keserűanyagokat, glikozidokat és feldolgozási elveket már felismered." },
                     { min: 7, max: 8, icon: "🔬", title: "Farmakognózia-mester", desc: "Kiemelkedő fitokémiai tudás! A növények hatóanyagprofilját és alkalmazási sajátosságait mélységében átlátod." },
                     { min: 9, max: 10, icon: "🏆", title: "A racionális népgyógyászat nagymestere", desc: "Tökéletes teljesítmény a legnehezebb szinten! Ez már egyetemi szigorlati szintű tudás." }
+                ],
+                4: [
+                    { min: 0, max: 3, icon: "👀", title: "Kezdő szemlélő", desc: "A fotós felismerés még gyakorlást igényel. Nézegesd az adatbázis kártyáit, figyeld a levelek, virágok és termések alakját!" },
+                    { min: 4, max: 6, icon: "🌼", title: "Élesedő tekintet", desc: "A jellegzetesebb fajokat már felismered képről, a hasonmásoknál még érdemes a részleteket figyelni." },
+                    { min: 7, max: 8, icon: "📷", title: "Biztos szemű gyűjtő", desc: "Szép eredmény! A legtöbb gyógynövényt már fotóról is magabiztosan azonosítod." },
+                    { min: 9, max: 10, icon: "🏵️", title: "Mezei határozó mestere", desc: "Kiváló fajismeret! Szinte minden növényt első pillantásra felismersz — terepen is megállnád a helyed." }
                 ]
             };
 
@@ -3315,7 +3355,7 @@
             restartSameLevelBtn.addEventListener("click", startNewSession);
 
             nextLevelBtn.addEventListener("click", () => {
-                if (currentLevel < 3) {
+                if (currentLevel < MAX_LEVEL) {
                     currentLevel++;
                     levelButtons.forEach(b => {
                         b.classList.toggle("active", parseInt(b.dataset.level, 10) === currentLevel);
@@ -3334,8 +3374,12 @@
             });
 
             function startNewSession() {
-                const count = Math.min(QUESTIONS_PER_ROUND, novenyekAdatbazis.length);
-                sessionPlants = shuffle(novenyekAdatbazis).slice(0, count);
+                // A fotós szinten csak fotóval rendelkező növény kérdezhető.
+                const pool = currentLevel === 4
+                    ? novenyekAdatbazis.filter(p => p.image)
+                    : novenyekAdatbazis;
+                const count = Math.min(QUESTIONS_PER_ROUND, pool.length);
+                sessionPlants = shuffle(pool).slice(0, count);
                 currentQuestionIdx = 0;
                 score = 0;
                 missedPlants = [];
@@ -3416,6 +3460,7 @@
             function renderCurrentQuestion() {
                 quizFeedback.classList.add("hidden");
                 nextQuestionBtn.classList.add("hidden");
+                quizPhotoBlock.classList.add("hidden");
                 quizOptions.innerHTML = "";
 
                 const totalQ = sessionPlants.length;
@@ -3437,12 +3482,26 @@
                     quizBadge.textContent = "2. Szint (Herbárius) – Drog és latin név";
                     questionText = `Mi a hivatalos drogmegnevezése és latin neve ennek a növénynek: ${correctPlant.nev}?`;
                     getChoiceLabel = (p) => `${p.drog} (${p.latinNev})`;
-                } else {
+                } else if (currentLevel === 3) {
                     const built = buildLevel3Question(correctPlant);
                     quizBadge.textContent = built.badge;
                     questionText = built.question;
                     getChoiceLabel = built.choiceLabel;
                     distractors = built.distractors;
+                } else {
+                    quizBadge.textContent = "4. Szint (Fotós felismerő) – Fajfelismerés képről";
+                    questionText = "Melyik gyógynövény látható a fotón?";
+                    getChoiceLabel = (p) => p.nev;
+                    // Az alt szöveg és a forráslink válasz előtt nem árulhatja el a fajt;
+                    // a szerző és a licenc viszont így is fel van tüntetve.
+                    quizPhoto.alt = "Felismérendő gyógynövény fotója";
+                    quizPhoto.onerror = () => {
+                        quizPhotoBlock.classList.add("hidden");
+                        quizQuestion.textContent = `A fotó nem töltődött be. Melyik gyógynövényre igaz a következő leírás?\n„${correctPlant.hatas}”`;
+                    };
+                    quizPhoto.src = correctPlant.image;
+                    quizPhotoCredit.textContent = `Fotó: ${correctPlant.imageCredit} · ${correctPlant.imageLicense}`;
+                    quizPhotoBlock.classList.remove("hidden");
                 }
 
                 const choices = shuffle([correctPlant, ...distractors]);
@@ -3459,6 +3518,12 @@
                         allBtns.forEach(b => b.disabled = true);
 
                         const chemSummary = `Hatóanyagcsoportok: ${correctPlant.hatoanyagCsoportok.join(", ")} | Vegyületek: ${correctPlant.hatoanyagok.join(", ")}`;
+
+                        if (currentLevel === 4) {
+                            // Válasz után már megjelenhet a fajnév és a forráslink is.
+                            quizPhoto.alt = `${correctPlant.nev} (${correctPlant.latinNev})`;
+                            quizPhotoCredit.innerHTML = `Fotó: ${correctPlant.imageCredit} · ${correctPlant.imageLicense} · <a href="${correctPlant.imageSource}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+                        }
 
                         if (choice.nev === correctPlant.nev) {
                             btn.classList.add("correct");
@@ -3511,7 +3576,7 @@
                     missedBox.classList.add("hidden");
                 }
 
-                if (currentLevel < 3) {
+                if (currentLevel < MAX_LEVEL) {
                     nextLevelBtn.classList.remove("hidden");
                 } else {
                     nextLevelBtn.classList.add("hidden");
