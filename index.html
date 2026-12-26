@@ -3345,46 +3345,71 @@
                 renderCurrentQuestion();
             }
 
-            function buildLevel3Question(correctPlant, distractors) {
+            function pickDistractors(correctPlant, predicate) {
+                return shuffle(novenyekAdatbazis.filter(p => p.nev !== correctPlant.nev && predicate(p))).slice(0, 3);
+            }
+
+            function buildLevel3Question(correctPlant) {
                 const modes = ["compounds", "groups", "prep", "oddGroup"];
                 const mode = modes[Math.floor(Math.random() * modes.length)];
 
                 if (mode === "groups") {
-                    return {
-                        badge: "3. Szint (Farmakognózia) – Hatóanyagcsoportok",
-                        question: `Melyik gyógynövényre jellemzők az alábbi hatóanyagcsoportok:\n${correctPlant.hatoanyagCsoportok.join(", ")}?`,
-                        choiceLabel: (p) => `${p.nev} – (${p.drog})`
-                    };
-                }
-
-                if (mode === "prep") {
-                    return {
-                        badge: "3. Szint (Farmakognózia) – Elkészítés és óvatosság",
-                        question: `Melyik gyógynövény elkészítési módjára vagy ellenjavallatára utal ez az iránymutatás?\n„${correctPlant.elkeszites}”`,
-                        choiceLabel: (p) => `${p.nev} (${p.latinNev})`
-                    };
-                }
-
-                if (mode === "oddGroup" && distractors.length >= 3) {
-                    const missingGroups = allChemGroups.filter(g => !correctPlant.hatoanyagCsoportok.includes(g));
-                    if (missingGroups.length > 0) {
-                        const targetGroup = missingGroups[Math.floor(Math.random() * missingGroups.length)];
+                    // A rossz válaszok egyike sem tartalmazhatja az összes felsorolt
+                    // hatóanyagcsoportot, különben az is helyes válasz lenne.
+                    const distractors = pickDistractors(correctPlant, p =>
+                        !correctPlant.hatoanyagCsoportok.every(g => p.hatoanyagCsoportok.includes(g)));
+                    if (distractors.length === 3) {
                         return {
-                            badge: "3. Szint (Farmakognózia) – Kizárásos hatóanyagcsoport",
-                            question: `Melyik gyógynövény NEM tartalmaz jellemzően „${targetGroup}” hatóanyagcsoportot, ellentétben a többivel?\n(Tipp: figyeld a hatóanyagcsoport-címkéket!)`,
-                            choiceLabel: (p) => `${p.nev} – [${p.hatoanyagCsoportok.join(", ")}]`
+                            badge: "3. Szint (Farmakognózia) – Hatóanyagcsoportok",
+                            question: `Melyik gyógynövényre jellemzők az alábbi hatóanyagcsoportok:\n${correctPlant.hatoanyagCsoportok.join(", ")}?`,
+                            choiceLabel: (p) => `${p.nev} – (${p.drog})`,
+                            distractors
                         };
                     }
                 }
 
-                const chemList = Array.isArray(correctPlant.hatoanyagok)
-                    ? shuffle(correctPlant.hatoanyagok).slice(0, 2).join(", ")
-                    : String(correctPlant.hatoanyagok);
+                if (mode === "prep") {
+                    const distractors = pickDistractors(correctPlant, p => p.elkeszites !== correctPlant.elkeszites);
+                    if (distractors.length === 3) {
+                        return {
+                            badge: "3. Szint (Farmakognózia) – Elkészítés és óvatosság",
+                            question: `Melyik gyógynövény elkészítési módjára vagy ellenjavallatára utal ez az iránymutatás?\n„${correctPlant.elkeszites}”`,
+                            choiceLabel: (p) => `${p.nev} (${p.latinNev})`,
+                            distractors
+                        };
+                    }
+                }
+
+                if (mode === "oddGroup") {
+                    // Csak olyan csoport kérdezhető, amelyet a helyes válasz nem
+                    // tartalmaz, mindhárom rossz válasz viszont igen. Így pontosan
+                    // egy növényre igaz a „NEM tartalmazza” állítás.
+                    const missingGroups = shuffle(allChemGroups.filter(g => !correctPlant.hatoanyagCsoportok.includes(g)));
+                    for (const targetGroup of missingGroups) {
+                        const distractors = pickDistractors(correctPlant, p => p.hatoanyagCsoportok.includes(targetGroup));
+                        if (distractors.length === 3) {
+                            return {
+                                badge: "3. Szint (Farmakognózia) – Kizárásos hatóanyagcsoport",
+                                question: `Melyik gyógynövény NEM tartalmaz jellemzően „${targetGroup}” hatóanyagcsoportot, ellentétben a többivel?\n(Tipp: figyeld a hatóanyagcsoport-címkéket!)`,
+                                choiceLabel: (p) => `${p.nev} – [${p.hatoanyagCsoportok.join(", ")}]`,
+                                distractors
+                            };
+                        }
+                    }
+                }
+
+                const selectedCompounds = Array.isArray(correctPlant.hatoanyagok)
+                    ? shuffle(correctPlant.hatoanyagok).slice(0, 2)
+                    : [String(correctPlant.hatoanyagok)];
+                // A rossz válaszok egyike sem tartalmazhatja az összes felsorolt vegyületet.
+                const distractors = pickDistractors(correctPlant, p =>
+                    !(Array.isArray(p.hatoanyagok) && selectedCompounds.every(c => p.hatoanyagok.includes(c))));
 
                 return {
                     badge: "3. Szint (Farmakognózia) – Konkrét hatóanyagok",
-                    question: `Melyik gyógynövény hatóanyagprofiljában szerepelnek ezek a vegyületek:\n${chemList}?`,
-                    choiceLabel: (p) => `${p.nev} – [${p.hatoanyagCsoportok.join(", ")}]`
+                    question: `Melyik gyógynövény hatóanyagprofiljában szerepelnek ezek a vegyületek:\n${selectedCompounds.join(", ")}?`,
+                    choiceLabel: (p) => `${p.nev} – [${p.hatoanyagCsoportok.join(", ")}]`,
+                    distractors
                 };
             }
 
@@ -3399,8 +3424,7 @@
                 progressBarFill.style.width = `${((currentQuestionIdx + 1) / totalQ) * 100}%`;
 
                 const correctPlant = sessionPlants[currentQuestionIdx];
-                const distractors = shuffle(novenyekAdatbazis.filter(p => p.nev !== correctPlant.nev)).slice(0, 3);
-                const choices = shuffle([correctPlant, ...distractors]);
+                let distractors = shuffle(novenyekAdatbazis.filter(p => p.nev !== correctPlant.nev)).slice(0, 3);
 
                 let questionText = "";
                 let getChoiceLabel;
@@ -3414,11 +3438,14 @@
                     questionText = `Mi a hivatalos drogmegnevezése és latin neve ennek a növénynek: ${correctPlant.nev}?`;
                     getChoiceLabel = (p) => `${p.drog} (${p.latinNev})`;
                 } else {
-                    const built = buildLevel3Question(correctPlant, distractors);
+                    const built = buildLevel3Question(correctPlant);
                     quizBadge.textContent = built.badge;
                     questionText = built.question;
                     getChoiceLabel = built.choiceLabel;
+                    distractors = built.distractors;
                 }
+
+                const choices = shuffle([correctPlant, ...distractors]);
 
                 quizQuestion.textContent = questionText;
 
