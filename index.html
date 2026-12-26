@@ -289,6 +289,51 @@
             color: var(--text-muted);
         }
 
+        .evidence-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            background: var(--bg);
+        }
+
+        .evidence-badge.alatamasztott {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .evidence-badge.mersekelt {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        .evidence-badge.ovatossag {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: var(--danger-dim);
+        }
+
+        .evidence-legend {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+
+        .evidence-legend strong {
+            color: var(--text);
+        }
+
         /* HOLDNAPTÁR STÍLUSOK */
         .lunar-wrapper {
             max-width: 960px;
@@ -833,6 +878,26 @@
                     </select>
                 </div>
 
+                <div class="filter-group">
+                    <label>Bizonyíték szintje:</label>
+                    <select id="bizonyitekSelect">
+                        <option value="Összes">Minden bizonyítékszint</option>
+                        <option value="alátámasztott">Alátámasztott</option>
+                        <option value="mérsékelt">Mérsékelt / vegyes</option>
+                        <option value="hagyományos">Hagyományos használat</option>
+                        <option value="óvatosság">Fokozott óvatosság</option>
+                    </select>
+                </div>
+
+                <div class="evidence-legend">
+                    <strong>Hogyan olvasd a bizonyítékjelölést?</strong>
+                    <strong>Alátámasztott:</strong> legalább egy fő alkalmazásra klinikai vizsgálatok vagy EMA „jól megalapozott használat” monográfia támasztja alá – általában meghatározott készítményben (kivonat, olaj), nem feltétlenül teaként.
+                    <strong>Mérsékelt / vegyes:</strong> vannak vizsgálatok vagy EMA hagyományos monográfia, de az eredmények nem egyértelműek.
+                    <strong>Hagyományos használat:</strong> főleg hosszú hagyomány és farmakológiai plauzibilitás, kevés klinikai bizonyíték.
+                    <strong>⚠️ Fokozott óvatosság:</strong> mérgező alkotórész, jelentős kölcsönhatás vagy csak külsőleges/rövid idejű használat miatt.
+                    A szint a fő alkalmazásra vonatkozik, nem minden felsorolt hagyományos felhasználásra.
+                </div>
+
                 <div class="stats-bar">
                     <span id="resultCount">Betöltés...</span>
                     <button id="resetFilters" class="reset-btn">Szűrők törlése</button>
@@ -1000,13 +1065,110 @@
             "Mozgásszervek",
             "Anyagcsere",
             "Immunrendszer",
-            "Női bajok",
+            "Nőgyógyászat",
             "Szemészet",
             "Bőr és nyálkahártya",
             "Láz és fájdalom",
-            "Roborálás és keringés",
-            "Külsőleges"
+            "Általános erősítés",
+            "Külsőleges alkalmazás"
         ];
+
+        // Bizonyítékszint a fő alkalmazásra, EMA HMPC-monográfiák és klinikai
+        // vizsgálatok alapján. Aki nincs felsorolva, az „hagyományos” szintű:
+        // hosszú hagyományos használat, kevés klinikai bizonyíték.
+        // „alátámasztott” = meghatározott készítményben (kivonat, olaj) igazolt,
+        // a házi tea nem feltétlenül egyenértékű vele.
+        const BIZONYITEK_SZINTEK = {
+            "Borsmenta": "alátámasztott",
+            "Egybibés galagonya": "alátámasztott",
+            "Fekete nadálytő": "alátámasztott",
+            "Fűzfakéreg (Csere- és fehér fűz)": "alátámasztott",
+            "Kutyabenge": "alátámasztott",
+            "Len (Kultúrlen / Lenmag)": "alátámasztott",
+            "Levendula (Közönséges / Francia levendula)": "alátámasztott",
+            "Macskagyökér (Orvosi macskagyökér)": "alátámasztott",
+            "Orbáncfű (Közönséges orbáncfű)": "alátámasztott",
+            "Rebarbara (Kínai / Orvosi rebarbara)": "alátámasztott",
+            "Vadgesztenye": "alátámasztott",
+            "Apróbojtorján (Párlófű)": "mérsékelt",
+            "Árnika (Hegyi árnika)": "mérsékelt",
+            "Benedekfű (Áldott bárcs)": "mérsékelt",
+            "Bíbor kasvirág": "mérsékelt",
+            "Cickafark (Közönséges cickafark)": "mérsékelt",
+            "Citromfű (Orvosi citromfű)": "mérsékelt",
+            "Csalán (Nagy csalán)": "mérsékelt",
+            "Csipkerózsa (Vadrózsa)": "mérsékelt",
+            "Édesgyökér (Igazi édesgyökér)": "mérsékelt",
+            "Édeskömény": "mérsékelt",
+            "Ezerjófű (Kis ezerjófű)": "mérsékelt",
+            "Fehér nyír (Bibircses nyír)": "mérsékelt",
+            "Fekete áfonya": "mérsékelt",
+            "Fekete bodza": "mérsékelt",
+            "Fokhagyma (Kerti fokhagyma)": "mérsékelt",
+            "Görögszéna (Görög lepkeszeg)": "mérsékelt",
+            "Hársfa (Kislevelű és nagylevelű hárs)": "mérsékelt",
+            "Homoktövis": "mérsékelt",
+            "Igazi édeskömény / Ánizs (Közönséges ánizs)": "mérsékelt",
+            "Kamilla (Orvosi székfű)": "mérsékelt",
+            "Kerti kakukkfű": "mérsékelt",
+            "Kömény (Fűszerkömény)": "mérsékelt",
+            "Körömvirág (Orvosi körömvirág)": "mérsékelt",
+            "Közönséges aranyvessző": "mérsékelt",
+            "Közönséges komló": "mérsékelt",
+            "Lándzsás útifű": "mérsékelt",
+            "Máriatövis": "mérsékelt",
+            "Medveszőlő (Orvosi medveszőlő)": "mérsékelt",
+            "Mezei zsurló": "mérsékelt",
+            "Orvosi somkóró": "mérsékelt",
+            "Orvosi ziliz (Fehérmályva)": "mérsékelt",
+            "Orvosi zsálya": "mérsékelt",
+            "Tárnics (Sárga tárnics)": "mérsékelt",
+            "Tölgyfakéreg (Kocsányos és kocsánytalan tölgy)": "mérsékelt",
+            "Vidrafű (Keserű vidrafű)": "mérsékelt"
+        };
+
+        const BIZONYITEK_CIMKEK = {
+            "alátámasztott": "🔬 Bizonyíték: alátámasztott",
+            "mérsékelt": "📚 Bizonyíték: mérsékelt / vegyes",
+            "hagyományos": "🌿 Bizonyíték: hagyományos használat"
+        };
+
+        const BIZONYITEK_LEIRASOK = {
+            "alátámasztott": "Legalább egy fő alkalmazásra klinikai vizsgálatok vagy EMA „jól megalapozott használat” monográfia támasztja alá, általában meghatározott készítményben (standardizált kivonat, illóolaj). A házi tea nem feltétlenül egyenértékű ezekkel.",
+            "mérsékelt": "Vannak klinikai vizsgálatok vagy EMA hagyományos monográfia, de az eredmények vegyesek vagy a hatás mértéke szerény.",
+            "hagyományos": "Főleg hosszú hagyományos használat és farmakológiai plauzibilitás támasztja alá, kevés klinikai bizonyítékkal. A leírt hatások egy része laboratóriumi vagy állatkísérletes eredmény."
+        };
+
+        // Fokozott óvatosságot igénylő növények és a fő ok röviden.
+        const BIZTONSAGI_MEGJEGYZESEK = {
+            "Árnika (Hegyi árnika)": "Csak külsőleg, ép bőrre; belsőleg mérgező, fészkesvirágzatúakra allergiásoknál bőrreakciót okozhat.",
+            "Búzavirág (Kék búzavirág)": "Házilag főzött tea nem steril, szembe csepegtetni nem szabad.",
+            "Édesgyökér (Igazi édesgyökér)": "Emelheti a vérnyomást és csökkentheti a káliumszintet; magas vérnyomás, szív- és vesebetegség esetén kerülendő.",
+            "Fehér fagyöngy": "Bogyói mérgezők; injekciós készítményei csak orvosi felügyelettel adhatók, daganatellenes hatásuk nem bizonyított.",
+            "Fehér üröm": "Tujontartalma idegmérgező lehet; csak rövid ideig, kis adagban, várandósságban tilos.",
+            "Fekete nadálytő": "Csak külsőleg; pirrolizidin-alkaloidjai májkárosítók, belsőleg tilos.",
+            "Fekete üröm": "Várandósságban kerülendő, fészkesvirágzatúakra allergiásoknál reakciót okozhat.",
+            "Fűzfakéreg (Csere- és fehér fűz)": "Szalicilátokat tartalmaz: aszpirinérzékenység, asztma és véralvadásgátló szedése mellett kerülendő.",
+            "Gilisztaűző varádics": "Tujontartalma miatt belsőleg ellenjavallt; csak külsőleg, rovarriasztóként.",
+            "Kálmos (Orvosi kálmos)": "Béta-azaron-tartalma miatt csak alacsony hatóanyag-tartalmú típus, kúraszerűen; várandósságban kerülendő.",
+            "Kankalin (Tavaszi kankalin)": "Magyarországon védett, vadon gyűjteni tilos; allergiás bőrreakciót okozhat.",
+            "Kerti ruta": "Várandósságban tilos (vetélést okozhat), érintése napfényben súlyos bőrgyulladást válthat ki.",
+            "Közönséges boróka": "Vesegyulladás és várandósság esetén tilos; csak kúraszerűen, néhány hétig.",
+            "Kutyabenge": "Csak szárított, érlelt kéreg, rövid ideig; túladagolása elektrolitzavart okozhat.",
+            "Martilapu (Közönséges martilapu)": "Pirrolizidin-alkaloidjai májkárosítók; belsőleges használata ma már nem javasolt.",
+            "Medveszőlő (Orvosi medveszőlő)": "Csak rövid ideig (legfeljebb egy hétig), vese- és májbetegségben, várandósságban kerülendő.",
+            "Orbáncfű (Közönséges orbáncfű)": "Jelentős gyógyszerkölcsönhatások: csökkenti többek között a fogamzásgátlók, véralvadásgátlók és egyes szívgyógyszerek hatását; fényérzékenyít.",
+            "Orvosi tüdőfű (Pettyegetett tüdőfű)": "Pirrolizidin-alkaloidjai miatt belsőleges használata ma már nem javasolt.",
+            "Rebarbara (Kínai / Orvosi rebarbara)": "Hashajtó adagban csak rövid ideig; elektrolitzavart okozhat, várandósságban kerülendő.",
+            "Szemvidítófű (Orvosi szemvidító)": "Házilag főzött tea nem steril, szembe csepegtetni nem szabad; szemfertőzés gyanúja esetén orvoshoz kell fordulni.",
+            "Téli zöld meténg (Kis télizöld)": "Alkaloidtartalma miatt házilagos használata nem biztonságos, gyógyszeripari alapanyag.",
+            "Vérehulló fecskefű": "Belsőleg májkárosító lehet, ellenjavallt; tejnedve bőrirritáló.",
+            "Vidrafű (Keserű vidrafű)": "Magyarországon védett, vadon gyűjteni tilos."
+        };
+
+        function bizonyitekSzint(noveny) {
+            return BIZONYITEK_SZINTEK[noveny.nev] || "hagyományos";
+        }
 
         const novenyekAdatbazis = [
             {
@@ -1018,7 +1180,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Agrimonia_eupatoria_MHNT.BOT.2004.0.jpg",
                 drog: "Agrimoniae herba",
                 hatoanyagCsoportok: ["Cseranyagok", "Flavonoidok", "Triterpének"],
-                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Légutak", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Augusztus (virágzó hajtás)",
                 hatoanyagok: ["Katekines cseranyagok (4-10%)", "Flavonoidok (apigenin, luteolin)", "Kovasav", "Ursolsav"],
                 hatas: "Erős összehúzó (adsztringens), gyulladáscsökkentő, epehajtó, hasmenés elleni és toroköblögető.",
@@ -1034,10 +1196,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Arnica_montana_4436.jpg",
                 drog: "Arnicae flos",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok", "Keserűanyagok"],
-                terapia: ["Külsőleges", "Mozgásszervek", "Szív- és érrendszer", "Láz és fájdalom"],
+                terapia: ["Külsőleges alkalmazás", "Mozgásszervek"],
                 gyujtes: "Június – Július (teljesen kinyílt fészekvirágzat)",
                 hatoanyagok: ["Szeszkviterpén-laktonok (helenalin)", "Flavonoidok", "Illóolaj", "Karotinoidok"],
-                hatas: "Kizárólag külsőleg: vérömlenyek felszívódását gyorsító, zúzódás-, rándulás- és gyulladáscsökkentő, fertőtlenítő.",
+                hatas: "Kizárólag külsőleg: zúzódások, rándulások és izomfájdalmak enyhítésére.",
                 elkeszites: "Tinktúra formájában (5-10-szeres hígításban borogatásra) vagy kenőcsként. Belsőleg mérgező (szívbénító)! Nyílt sebbe nem kerülhet.",
                 hagyomany: "Az alpesi pásztorok 'esésfűnek' nevezték, mert esések, rándulások után azonnal bedörzsölték vele a fájó végtagot."
             },
@@ -1050,7 +1212,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Ocimum_basilicum_8zz.jpg",
                 drog: "Basilici herba",
                 hatoanyagCsoportok: ["Illóolajok", "Cseranyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Idegrendszer", "Légutak"],
+                terapia: ["Emésztőrendszer"],
                 gyujtes: "Július – Szeptember (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Illóolaj (linalool, esztragol, eugenol)", "Cseranyagok", "Flavonoidok", "Szaponinok"],
                 hatas: "Étvágyjavító, szélhajtó, gyomorerősítő, enyhe nyugtató és köhögéscsillapító.",
@@ -1085,7 +1247,7 @@
                 terapia: ["Immunrendszer", "Légutak", "Bőr és nyálkahártya"],
                 gyujtes: "Nyár vége (virágzó hajtás), Ősz (gyökér)",
                 hatoanyagok: ["Alkilamidok", "Kávésav-származékok (cikóriasav)", "Immunstimuláns poliszacharidok", "Illóolaj"],
-                hatas: "Nem specifikus immunerősítő, fokozza a fehérvérsejtek fagocita aktivitását, lerövidíti a légúti fertőzéseket.",
+                hatas: "Hagyományosan megfázás tüneteire használják; egyes vizsgálatok szerint enyhén csökkentheti a légúti fertőzések súlyosságát, de a bizonyíték vegyes.",
                 elkeszites: "Alkoholos kivonat (tinktúra) vagy főzet formájában kúraszerűen (maximum 6-8 hétig folyamatosan).",
                 hagyomany: "Az észak-amerikai préri indiánok legsokoldalúbb gyógynövénye volt kígyómarástól a fertőzésekig."
             },
@@ -1114,7 +1276,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Pfefferminze_natur_peppermint.jpg",
                 drog: "Menthae piperitae folium",
                 hatoanyagCsoportok: ["Illóolajok", "Cseranyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Idegrendszer", "Légutak", "Láz és fájdalom"],
+                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Légutak", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Augusztus (virágzás előtt vagy kezdetén)",
                 hatoanyagok: ["Illóolaj (35-55% mentol, menton)", "Rozmaringsav (cseranyag)", "Flavonoidok"],
                 hatas: "Simaizom-görcsoldó, epehajtó, szélhajtó, hányinger-csillapító, hűsítő és helyi érzéstelenítő.",
@@ -1130,11 +1292,11 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Centaurea_cyanus_flower_001.jpg",
                 drog: "Cyani flos",
                 hatoanyagCsoportok: ["Flavonoidok", "Keserűanyagok", "Antociánok"],
-                terapia: ["Szemészet", "Bőr és nyálkahártya", "Külsőleges", "Emésztőrendszer"],
+                terapia: ["Szemészet", "Bőr és nyálkahártya", "Külsőleges alkalmazás", "Emésztőrendszer"],
                 gyujtes: "Június – Július (csak a kék szélső sugárvirágok)",
                 hatoanyagok: ["Antocián-glikozidok (cianin)", "Flavonoidok", "Keserűanyagok (knicin)", "Nyálkaanyag"],
-                hatas: "Szemgyulladás és kötőhártya-irritáció elleni borogató, enyhe vízhajtó, étvágyjavító és teakeverékek szépítője.",
-                elkeszites: "Forrázat (szemborogatáshoz steril gézen átszűrve, langyosan alkalmazva).",
+                hatas: "Hagyományosan szemfáradtság borogatására és teakeverékek színezésére használják; házilag készített főzet nem steril.",
+                elkeszites: "Hagyományosan borogatásra használják, de a házilag főzött tea nem steril: szembe csepegtetni nem szabad.",
                 hagyomany: "A néphit szerint a kék szemű emberek szemgyulladására a kék búzavirág a leghatásosabb gyógyír (szignatúra-tan)."
             },
             {
@@ -1146,7 +1308,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Achillea_millefolium_(bright).jpg",
                 drog: "Millefolii herba / flos",
                 hatoanyagCsoportok: ["Illóolajok", "Keserűanyagok", "Flavonoidok", "Cseranyagok"],
-                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Női bajok", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Nőgyógyászat", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Szeptember (virágzó hajtás, napsütésben)",
                 hatoanyagok: ["Illóolaj (proazulénből képződő kamazulén)", "Szeszkviterpén-laktonok (achillein)", "Flavonoidok", "Cseranyagok"],
                 hatas: "Gyulladáscsökkentő, görcsoldó, étvágyjavító, epehajtó, vérzéscsillapító és kismedencei keringést szabályozó.",
@@ -1162,10 +1324,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Lemon_balm_plant.jpg",
                 drog: "Melissae folium",
                 hatoanyagCsoportok: ["Illóolajok", "Cseranyagok", "Flavonoidok"],
-                terapia: ["Idegrendszer", "Emésztőrendszer", "Bőr és nyálkahártya"],
+                terapia: ["Idegrendszer", "Emésztőrendszer", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Augusztus (virágzás előtt, levelek)",
                 hatoanyagok: ["Illóolaj (citrál, citronellál, geraniol)", "Rozmaringsav", "Flavonoidok", "Triterpének"],
-                hatas: "Idegnyugtató, elalvást segítő, szívidegesség-csillapító, vírusellenes (herpesz) és emésztőrendszeri görcsoldó.",
+                hatas: "Nyugtató és elalvást segítő; kivonata helyileg herpesz esetén is vizsgálat alatt áll. Emésztőrendszeri görcsoldó.",
                 elkeszites: "Forrázat (1-2 teáskanál/csésze, lefedve 10 percig állni hagyni).",
                 hagyomany: "Paracelsus az 'élet elixírjének' nevezte; a karmelita apácák híres 'karmelitavizének' fő alapanyaga."
             },
@@ -1178,10 +1340,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Fen_nettle_(Urtica_dioica_ssp._galeopsifolia)_-_geograph.org.uk_-_5423125.jpg",
                 drog: "Urticae folium / radix",
                 hatoanyagCsoportok: ["Flavonoidok", "Cseranyagok", "Szterolok"],
-                terapia: ["Húgyutak", "Mozgásszervek", "Anyagcsere", "Emésztőrendszer", "Roborálás és keringés", "Külsőleges"],
+                terapia: ["Húgyutak", "Mozgásszervek", "Külsőleges alkalmazás"],
                 gyujtes: "Tavasz – Nyár (fiatal levelek), Ősz (gyökér)",
                 hatoanyagok: ["Flavonoidok", "Kovasav", "Káliumsók", "Klorofill", "Béta-szitoszterol (gyökérben)"],
-                hatas: "Erős vízhajtó és vértisztító (köszvény, reuma ellen), roboráló; a gyökere jóindulatú prosztata-megnagyobbodás elleni.",
+                hatas: "Hagyományosan vízhajtó átöblítő teákban és ízületi panaszokra; a gyökeret jóindulatú prosztata-megnagyobbodás tüneteire használják.",
                 elkeszites: "Forrázat a levélből (kúraszerűen 4-6 hétig, utána szünet), főzet a gyökérből.",
                 hagyomany: "A római katonák csalánnal csapkodták a tagjaikat ('urtikáció'), hogy a hideg északi tartományokban serkentsék a vérkeringést."
             },
@@ -1197,7 +1359,7 @@
                 terapia: ["Húgyutak", "Anyagcsere"],
                 gyujtes: "Augusztus – Szeptember (virágzó hajtásvég)",
                 hatoanyagok: ["Arbutin (hidrokinon-glikozid)", "Flavonoidok (kvercitrin)", "Cseranyagok", "Kovasav"],
-                hatas: "Húgyúti fertőtlenítő, vízhajtó, enyhe nyugtató és vértisztító.",
+                hatas: "Hagyományosan húgyúti átöblítő és enyhe nyugtató teakeverékekben használják.",
                 elkeszites: "Forrázat vagy rövid főzet (lúgos vizeletben hatékonyabb a hidrokinon felszabadulása miatt).",
                 hagyomany: "A skót és kelta hagyományban a szerencse növénye, emellett a komló előtt sörfőzéshez ('heather ale') használták."
             },
@@ -1210,10 +1372,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Divlja_ruza_cvijet_270508.jpg",
                 drog: "Cynosbati pseudofructus",
                 hatoanyagCsoportok: ["Flavonoidok", "Cseranyagok"],
-                terapia: ["Immunrendszer", "Húgyutak", "Szív- és érrendszer", "Roborálás és keringés"],
+                terapia: ["Immunrendszer", "Húgyutak", "Szív- és érrendszer", "Általános erősítés"],
                 gyujtes: "Szeptember – Október (az első fagyok előtt, keményen és pirosan)",
                 hatoanyagok: ["C-vitamin (aszkorbinsav, akár 0,5-1%)", "Karotinoidok (likopin, béta-karotin)", "Pektin", "Flavonoidok", "Gyümölcssavak"],
-                hatas: "Immunerősítő, roboráló, érfalvédő és enyhe vízhajtó.",
+                hatas: "C-vitaminban gazdag termés; hagyományosan általános erősítésre és enyhe vízhajtóként használják.",
                 elkeszites: "Kizárólag HIDEG vagy langyos (max. 50°C-os) vizes áztatással (6-8 órán át), mert a forrázás tönkreteszi a C-vitamint! A szőrös magokat alaposan le kell szűrni.",
                 hagyomany: "A második világháborúban a déligyümölcs-hiány miatt a csipkebogyó-gyűjtés volt a lakosság fő C-vitamin-forrása."
             },
@@ -1226,7 +1388,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Noyer_centenaire_en_automne.JPG",
                 drog: "Juglandis folium",
                 hatoanyagCsoportok: ["Cseranyagok", "Flavonoidok"],
-                terapia: ["Bőr és nyálkahártya", "Külsőleges", "Szájüreg és torok", "Emésztőrendszer"],
+                terapia: ["Bőr és nyálkahártya", "Külsőleges alkalmazás", "Szájüreg és torok", "Emésztőrendszer"],
                 gyujtes: "Június – Július (ép, egészséges levéllemezek levélnyél nélkül)",
                 hatoanyagok: ["Ellagitannin típusú cseranyagok (10%)", "Juglon (naftokinon-származék)", "Flavonoidok", "Illóolaj"],
                 hatas: "Erős összehúzó, gyulladáscsökkentő, antibakteriális és gombaellenes; külsőleg bőrbetegségekre, izzadás ellen, belsőleg hasmenésre.",
@@ -1245,7 +1407,7 @@
                 terapia: ["Légutak", "Emésztőrendszer", "Bőr és nyálkahártya"],
                 gyujtes: "Ősz (3-4 éves növény gyökere és tarackja)",
                 hatoanyagok: ["Glicirrizin (triterpén-szaponin, 50-szer édesebb a cukornál)", "Likviritin (flavonoid)", "Kumarinok"],
-                hatas: "Kiváló köptető, nyákoldó, gyomor- és nyombélfekély-gyógyító, gyulladáscsökkentő és vírusellenes.",
+                hatas: "Hagyományosan köptetőként és gyomornyálkahártya-védőként használják; fekély esetén nem helyettesíti az orvosi kezelést.",
                 elkeszites: "Főzet (1 teáskanál/csésze). Magas vérnyomás, szívbetegség és káliumhiány esetén TILOS (ál-aldoszteronizmust okoz, visszatartja a nátriumot és vizet)!",
                 hagyomany: "Tutanhamon fáraó sírjában is találtak édesgyökeret; az ókori görögök asztma és szomjúság ellen rágcsálták."
             },
@@ -1258,10 +1420,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Foeniculum_July_2011-1a.jpg",
                 drog: "Foeniculi fructus",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok", "Kumarinok"],
-                terapia: ["Emésztőrendszer", "Légutak", "Női bajok"],
+                terapia: ["Emésztőrendszer", "Légutak", "Nőgyógyászat"],
                 gyujtes: "Augusztus – Szeptember (érett ikerkaszat termés)",
                 hatoanyagok: ["Illóolaj (transz-anetol, fenkon, esztragol)", "Zsíros olaj", "Flavonoidok"],
-                hatas: "Kiváló szélhajtó, bélgörcsoldó, nyákoldó köptető és tejelválasztást fokozó.",
+                hatas: "Szélhajtó, bélgörcsoldó és nyákoldó köptető; tejelválasztást fokozó hatására a bizonyíték korlátozott.",
                 elkeszites: "Forrázat (frissen megtört termésből, 10 percig lefedve áztatva).",
                 hagyomany: "A középkorban Szent János éjszakáján az ajtó fölé akasztották, hogy távol tartsa a gonosz szellemeket; böjtöléskor az éhségérzetet csillapították vele."
             },
@@ -1274,7 +1436,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Citrus_sinensis_5zz.jpg",
                 drog: "Aurantii dulcis pericarpium",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok", "Keserűanyagok"],
-                terapia: ["Emésztőrendszer", "Idegrendszer", "Szív- és érrendszer"],
+                terapia: ["Emésztőrendszer"],
                 gyujtes: "Tél – Tavasz (érett gyümölcs külső, narancssárga héja – csak vegyszermentes/kezeletlen héj)",
                 hatoanyagok: ["Illóolaj (D-limonén, linalool)", "Flavonoidok (heszperidin, nobiletin)", "Pektin"],
                 hatas: "Étvágyjavító, szélhajtó, enyhe nyugtató, érfalvédő és emésztést serkentő (különösen keserű és bélnyugtató teakeverékekben).",
@@ -1290,10 +1452,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Hawthorn_fruit.JPG",
                 drog: "Crataegi folium cum flore",
                 hatoanyagCsoportok: ["Flavonoidok", "Cseranyagok", "Triterpének"],
-                terapia: ["Szív- és érrendszer", "Idegrendszer", "Roborálás és keringés"],
+                terapia: ["Szív- és érrendszer", "Idegrendszer", "Általános erősítés"],
                 gyujtes: "Április – Május (virágos hajtásvég), Ősz (termés)",
                 hatoanyagok: ["Oligomer procianidinek (OPC)", "Flavonoidok (hiperozid, vitexin)", "Triterpénsavak"],
-                hatas: "Javítja a szívizom vérellátását és oxigénellátását, szabályozza a szívritmust, enyhén csökkenti a vérnyomást.",
+                hatas: "Standardizált kivonatait enyhe szívelégtelenség kiegészítő kezelésére vizsgálják; szívritmuszavar és magas vérnyomás kezelésére önmagában nem alkalmas.",
                 elkeszites: "Forrázat (napi 2-3 csésze, legalább 4-6 hétig kúraszerűen, mert hatása lassan épül fel).",
                 hagyomany: "A kelta és európai hagyományban a szív erejének és a védelemnek a szent cserjéje."
             },
@@ -1306,7 +1468,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Mallow_January_2008-1.jpg",
                 drog: "Malvae folium / flos",
                 hatoanyagCsoportok: ["Nyálkaanyagok", "Antociánok", "Flavonoidok"],
-                terapia: ["Légutak", "Szájüreg és torok", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Légutak", "Szájüreg és torok", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Augusztus (levél és virág)",
                 hatoanyagok: ["Savanyú nyálkaanyagok (8-10%)", "Malvin (antocián)", "Flavonoidok", "Cseranyagok"],
                 hatas: "Nyálkahártya-bevonó, száraz köhögést és rekedtséget csillapító, gyomor- és bélgyulladást enyhítő.",
@@ -1338,7 +1500,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Ortie_blanche_05.jpg",
                 drog: "Lamii albi flos / herba",
                 hatoanyagCsoportok: ["Nyálkaanyagok", "Cseranyagok", "Flavonoidok", "Szaponinok"],
-                terapia: ["Női bajok", "Légutak", "Húgyutak", "Bőr és nyálkahártya"],
+                terapia: ["Nőgyógyászat", "Légutak", "Húgyutak", "Bőr és nyálkahártya"],
                 gyujtes: "Május – Július (a fehér párta a csésze nélkül kicsípve)",
                 hatoanyagok: ["Iridoid-glikozidok (lamalbid)", "Nyálkaanyagok", "Cseranyagok", "Szaponinok", "Flavonoidok"],
                 hatas: "Nőgyógyászati gyulladáscsökkentő (fehérfolyás ellen), nyákoldó légúti hurutokban és enyhe húgyúti fertőtlenítő.",
@@ -1354,11 +1516,11 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Viscum_album_2026_G1.jpg",
                 drog: "Visci stipes",
                 hatoanyagCsoportok: ["Poliszacharidok", "Flavonoidok"],
-                terapia: ["Szív- és érrendszer", "Immunrendszer", "Roborálás és keringés"],
+                terapia: ["Szív- és érrendszer", "Immunrendszer", "Általános erősítés"],
                 gyujtes: "November – Március (leveles, vékony hajtások, bogyók nélkül!)",
                 hatoanyagok: ["Viszkotoxinok (polipeptidek)", "Lektinek", "Flavonoidok", "Biogén aminok"],
-                hatas: "Vérnyomáscsökkentő, érelmeszesedést gátló, immunmoduláns (injekciós készítményekben daganatterápiás kiegészítő).",
-                elkeszites: "Kizárólag HIDEG vizes áztatással (12 órán át szobahőmérsékleten), mert a főzés elbontja a hatóanyagait!",
+                hatas: "Hagyományosan vérnyomáspanaszokra használják, bizonyítéka korlátozott. Az injekciós fagyöngykészítmények daganatellenes hatásossága nem bizonyított, alkalmazásuk csak orvosi felügyelettel történhet.",
+                elkeszites: "Hagyományosan hideg vizes áztatással készítik. A bogyók mérgezők, várandósságban és szívgyógyszer mellett kerülendő; injekciós készítmény csak orvosi felügyelettel adható.",
                 hagyomany: "A druidák szent növénye, amelyet arany sarlóval vágtak le tölgyfáról úgy, hogy ne érjen földet."
             },
             {
@@ -1370,12 +1532,12 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Betula_pendula_Finland.jpg",
                 drog: "Betulae folium",
                 hatoanyagCsoportok: ["Flavonoidok", "Szaponinok", "Illóolajok"],
-                terapia: ["Húgyutak", "Mozgásszervek", "Roborálás és keringés", "Külsőleges"],
+                terapia: ["Húgyutak", "Mozgásszervek", "Általános erősítés", "Külsőleges alkalmazás"],
                 gyujtes: "Május – Június (fiatal, még ragacsos levelek)",
                 hatoanyagok: ["Flavonoidok (hiperozid, kvercitrin)", "Triterpén-szaponinok", "Illóolaj", "Káliumsók"],
                 hatas: "Kiváló vesekímélő vízhajtó (átöblítő terápia vesehomok és húgyúti fertőzések esetén), reumaellenes.",
                 elkeszites: "Forrázat (1 evőkanál/csésze, bőséges folyadékbevitel mellett). Szív- vagy veseelégtelenség okozta ödéma esetén tilos!",
-                hagyomany: "Az északi népek 'életfája'; tavaszi nedvét (viricét) vértisztító és roboráló italként csapolták."
+                hagyomany: "Az északi népek 'életfája'; tavaszi nedvét (viricét) hagyományosan erősítő italként csapolták."
             },
             {
                 nev: "Fehér üröm",
@@ -1402,7 +1564,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:203_Vaccinum_myrtillus_L.jpg",
                 drog: "Myrtilli fructus / folium",
                 hatoanyagCsoportok: ["Cseranyagok", "Antociánok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Szemészet", "Szív- és érrendszer", "Roborálás és keringés"],
+                terapia: ["Emésztőrendszer", "Szemészet", "Szív- és érrendszer", "Általános erősítés"],
                 gyujtes: "Július – Augusztus (érett termés), Nyár (levél)",
                 hatoanyagok: ["Katekines cseranyagok (5-10%)", "Antociánok (mirtillin)", "Flavonoidok", "Pektin"],
                 hatas: "A szárított termés kiváló hasmenés elleni szer; az antociánok védik a hajszálereket és javítják a szem ideghártyájának keringését.",
@@ -1421,7 +1583,7 @@
                 terapia: ["Légutak", "Immunrendszer", "Láz és fájdalom"],
                 gyujtes: "Május – Június (teljesen kinyílt virágzat száraz időben)",
                 hatoanyagok: ["Flavonoidok (rutin, izokvercitrin, szambucin)", "Fenolsavak", "Nyálkaanyag", "Illóolaj"],
-                hatas: "Kiváló izzasztó, lázcsillapító, köptető és immunerősítő meghűléses betegségekben.",
+                hatas: "Hagyományosan meghűléses panaszokra, izzasztó teaként használják.",
                 elkeszites: "Forrázat (forrón fogyasztva izzasztó hatású). A nyers, éretlen bogyó és a levél szambunigrin ciánglikozidot tartalmaz, ezért nyersen enyhén mérgező!",
                 hagyomany: "A germán és magyar néphitben a bodzabokorban jóindulatú védőszellemek laktak, ezért kivágását balszerencsének tartották."
             },
@@ -1434,10 +1596,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Symphytum_officinale_01.jpg",
                 drog: "Symphyti radix",
                 hatoanyagCsoportok: ["Nyálkaanyagok", "Cseranyagok", "Alkaloidok"],
-                terapia: ["Mozgásszervek", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Mozgásszervek", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Kora tavasz vagy Ősz (gyökér)",
                 hatoanyagok: ["Allantoin (sejtregeneráló)", "Nyálkaanyagok", "Rozmaringsav", "Pirrolizidin-alkaloidok"],
-                hatas: "Kizárólag külsőleg: csonttörések, zúzódások, rándulások, ízületi gyulladások gyógyulását gyorsítja.",
+                hatas: "Kizárólag külsőleg: zúzódások, rándulások és ízületi fájdalmak enyhítésére; csonttörés kezelésére nem alkalmas.",
                 elkeszites: "Pépes borogatás, tinktúra vagy krém. Belsőleg fogyasztani TILOS a májkárosító pirrolizidin-alkaloidok miatt!",
                 hagyomany: "Neve a görög 'szümphüo' (összeforrasztani) szóból ered; a népi gyógyászatban 'forrasztófűként' ismert."
             },
@@ -1450,10 +1612,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Ribes_nigrum_a1.JPG",
                 drog: "Ribis nigri folium",
                 hatoanyagCsoportok: ["Flavonoidok", "Cseranyagok", "Illóolajok"],
-                terapia: ["Húgyutak", "Mozgásszervek", "Anyagcsere", "Szív- és érrendszer"],
+                terapia: ["Húgyutak", "Mozgásszervek"],
                 gyujtes: "Június – Július (teljesen kifejlett, egészséges levelek)",
                 hatoanyagok: ["Flavonoidok (rutin, kvercetin)", "Proantocianidinek", "Illóolaj", "C-vitamin (bogyóban)"],
-                hatas: "Vízhajtó, reuma- és köszvényellenes (fokozza a húgysav ürítését), gyulladáscsökkentő.",
+                hatas: "Hagyományosan vízhajtó átöblítő teákban és ízületi panaszokra használják.",
                 elkeszites: "Forrázat (1 evőkanál aprított levél/csésze, napi 2-3 alkalommal).",
                 hagyomany: "A 18. századi Franciaországban a fekete ribiszkét 'az élet meghosszabbítójának' nevezték és elixírt készítettek belőle."
             },
@@ -1466,7 +1628,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:ArtemisiaVulgaris.jpg",
                 drog: "Artemisiae herba",
                 hatoanyagCsoportok: ["Illóolajok", "Keserűanyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Női bajok"],
+                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Nőgyógyászat"],
                 gyujtes: "Július – Augusztus (virágzó felső hajtásvég)",
                 hatoanyagok: ["Illóolaj (cineol, kámfor, tujon - kevesebb mint a fehér ürömben)", "Szeszkviterpén-laktonok", "Flavonoidok"],
                 hatas: "Étvágyjavító, epehajtó, görcsoldó és menstruációt megindító; ázsiai rokona a moxaterápia alapanyaga.",
@@ -1498,10 +1660,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Allium_sativum_003.JPG",
                 drog: "Allii sativi bulbus",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok", "Szaponinok"],
-                terapia: ["Szív- és érrendszer", "Anyagcsere", "Emésztőrendszer", "Immunrendszer", "Roborálás és keringés"],
+                terapia: ["Szív- és érrendszer", "Anyagcsere", "Emésztőrendszer", "Immunrendszer", "Általános erősítés"],
                 gyujtes: "Július (a szár elszáradásakor, érett hagymagerezdek)",
                 hatoanyagok: ["Alliin (amelyből aprításkor alliináz enzim hatására allicin képződik)", "Ajoén, vinilditiinek", "Flavonoidok", "Szaponinok"],
-                hatas: "Vérnyomást és vérzsírszintet mérséklő, érelmeszesedést gátló, antibakteriális, gombaellenes és bélflórát támogató.",
+                hatas: "Egyes vizsgálatok szerint mérsékelheti a vérnyomást és a koleszterinszintet; antibakteriális hatása főleg laboratóriumi körülmények között igazolt.",
                 elkeszites: "Frissen zúzva vagy pépesítve (hagyjuk állni 10 percet a zúzás után, hogy az allicin kialakuljon), illetve alkoholos kivonatként. Véralvadásgátló szedése mellett óvatosság szükséges!",
                 hagyomany: "A magyar népi gyógyászatban és konyhában évezredes alapnövény; reggeli éhgyomorra fogyasztva a 'szegények orvosságának' nevezték."
             },
@@ -1517,7 +1679,7 @@
                 terapia: ["Máj- és eperendszer", "Emésztőrendszer"],
                 gyujtes: "Május – Július (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Izokinolin-alkaloidok (protopin, fumarin)", "Flavonoidok", "Fumársav"],
-                hatas: "Amfokoleretikus epeszabályozó: ha kevés az epe, fokozza a termelését, ha túl sok, csökkenti; oldja az epeutak görcsét.",
+                hatas: "Hagyományosan epeúti és emésztési panaszokra használják; az epeelválasztást „szabályozó” hatása nem bizonyított.",
                 elkeszites: "Forrázat (1 teáskanál/csésze, étkezés előtt 30 perccel, kúraszerűen max. 2-3 hétig).",
                 hagyomany: "Neve a latin 'fumus terrae' (föld füstje) kifejezésből ered, mert hamvas levelei távolról füstfelhőre emlékeztetnek."
             },
@@ -1533,7 +1695,7 @@
                 terapia: ["Húgyutak"],
                 gyujtes: "Június – Augusztus (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Enotein B (makrociklusos ellagitannin)", "Flavonoidok (miricitrin)", "Béta-szitoszterol"],
-                hatas: "Gátolja az 5-alfa-reduktáz enzimet, csökkenti a jóindulatú prosztata-megnagyobbodás tüneteit és a húgyúti gyulladást.",
+                hatas: "Hagyományosan jóindulatú prosztata-megnagyobbodás tüneteire használják; klinikai bizonyítéka korlátozott.",
                 elkeszites: "Forrázat (napi 2 csésze: reggel éhgyomorra és este lefekvés előtt fél órával).",
                 hagyomany: "Maria Treben tette világszerte ismertté, mint a férfiak prosztatabántalmainak alapvető gyógynövényét."
             },
@@ -1546,7 +1708,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Salix_purpurea_003.jpg",
                 drog: "Salicis cortex",
                 hatoanyagCsoportok: ["Fenolglikozidok", "Cseranyagok", "Flavonoidok"],
-                terapia: ["Mozgásszervek", "Szív- és érrendszer", "Láz és fájdalom", "Külsőleges"],
+                terapia: ["Mozgásszervek", "Láz és fájdalom"],
                 gyujtes: "Tavasz (2-3 éves, sima kéregű hajtások kérge)",
                 hatoanyagok: ["Szalicin (fenolglikozid, amely a szervezetben szalicilsavvá alakul)", "Cseranyagok (8-20%)", "Flavonoidok"],
                 hatas: "Gyulladáscsökkentő, fájdalom- és lázcsillapító (ízületi, derék- és meghűléses panaszokra).",
@@ -1562,7 +1724,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Tanacetum_vulgare_-_harilik_soolikarohi_Keilas2.jpg",
                 drog: "Tanaceti flos / herba",
                 hatoanyagCsoportok: ["Illóolajok", "Keserűanyagok", "Flavonoidok"],
-                terapia: ["Külsőleges", "Mozgásszervek"],
+                terapia: ["Külsőleges alkalmazás", "Mozgásszervek"],
                 gyujtes: "Július – Szeptember (virágzat)",
                 hatoanyagok: ["Illóolaj (magas béta-tujon tartalom!)", "Partenolid (szeszkviterpén-lakton)", "Flavonoidok"],
                 hatas: "Rovarriasztó, külsőleg parazitaellenes és reumaellenes bedörzsölő.",
@@ -1578,10 +1740,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Trigonella_foenum-graecum_-_%D0%93%D1%83%D0%BD%D1%8C%D0%B1%D0%B0_%D1%81%D1%96%D0%BD%D0%BD%D0%B0.jpg",
                 drog: "Foenugraeci semen",
                 hatoanyagCsoportok: ["Nyálkaanyagok", "Szaponinok", "Alkaloidok"],
-                terapia: ["Anyagcsere", "Emésztőrendszer", "Roborálás és keringés", "Női bajok", "Külsőleges"],
+                terapia: ["Anyagcsere", "Emésztőrendszer", "Általános erősítés", "Nőgyógyászat", "Külsőleges alkalmazás"],
                 gyujtes: "Augusztus (érett hüvelyekből kifejtett mag)",
                 hatoanyagok: ["Galaktomannán nyálkaanyag (25-40%)", "Szteroid-szaponinok (diozgenin)", "Trigonellin", "Fehérjék"],
-                hatas: "Roboráló, étvágyjavító, vércukor- és koleszterinszint-csökkentő, tejelválasztást fokozó; külsőleg kelések érlelésére.",
+                hatas: "Étvágyjavító; egyes vizsgálatok szerint mérsékelheti a vércukor- és koleszterinszintet. Tejelválasztást fokozó hatására a bizonyíték korlátozott; külsőleg hagyományosan kelések borogatására használják.",
                 elkeszites: "Őrleményként (vízbe/joghurtba keverve) vagy meleg pépes borogatásként külsőleg.",
                 hagyomany: "Már az ókori Egyiptomban használták; Nagy Károly császár elrendelte termesztését a birodalmi kertekben."
             },
@@ -1597,7 +1759,7 @@
                 terapia: ["Máj- és eperendszer", "Emésztőrendszer", "Anyagcsere", "Húgyutak"],
                 gyujtes: "Tavasz (levél, virág), Ősz (gyökér)",
                 hatoanyagok: ["Szeszkviterpén-lakton keserűanyagok (taraxacin)", "Inulin (ősszel akár 40%)", "Flavonoidok", "Kálium"],
-                hatas: "Erős epehajtó, májműködést serkentő, étvágyjavító és káliumpótló vízhajtó (nem üríti ki a káliumot).",
+                hatas: "Hagyományosan epehajtó, étvágyjavító és vízhajtó átöblítő teákban; káliumtartalma ellenére nem helyettesíti a káliumpótlást.",
                 elkeszites: "Főzet a gyökérből (5 perc forralás), forrázat a levélből.",
                 hagyomany: "Tudományos neve a görög 'taraxosz' (zavar) és 'akosz' (gyógyszer) szavakból áll össze."
             },
@@ -1610,7 +1772,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:(MHNT)_Geum_urbanum_-_Habit.jpg",
                 drog: "Gei urbani rhizoma",
                 hatoanyagCsoportok: ["Cseranyagok", "Illóolajok", "Keserűanyagok"],
-                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Ősz vagy Tavasz (gyökértörzs)",
                 hatoanyagok: ["Ellagitannin és katekines cseranyagok (10-20%)", "Gein glikozid (ebből enzimesen eugenol szabadul fel)", "Keserűanyag"],
                 hatas: "Erős összehúzó, hasmenés elleni, gyomor- és bélhurut-csillapító, fogínygyulladás elleni öblögető.",
@@ -1658,10 +1820,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Hippophae_rhamnoides-01_(xndr).JPG",
                 drog: "Hippophae fructus",
                 hatoanyagCsoportok: ["Flavonoidok", "Poliszacharidok"],
-                terapia: ["Immunrendszer", "Máj- és eperendszer", "Bőr és nyálkahártya", "Roborálás és keringés", "Külsőleges", "Szív- és érrendszer"],
+                terapia: ["Immunrendszer", "Bőr és nyálkahártya", "Általános erősítés", "Külsőleges alkalmazás"],
                 gyujtes: "Augusztus vége – Október (érett narancssárga álbogyók)",
                 hatoanyagok: ["C-vitamin (akár 200-800 mg/100g)", "Karotinoidok (béta-karotin, zeaxantin)", "E-vitamin", "Palmitoleinsav (omega-7)"],
-                hatas: "Kiemelkedő immunerősítő, roboráló, májvédő, hámosító és sugárvédő.",
+                hatas: "C-vitaminban és karotinoidokban gazdag; hagyományosan általános erősítésre és bőrápolásra használják.",
                 elkeszites: "Hidegen préselt lé, velő vagy magolaj (a hőkezelés rontja a vitamintartalmát).",
                 hagyomany: "Tudományos neve ('Hippophae' = csillogó ló) onnan ered, hogy az ókori görögök a legyengült lovakat homoktövis-hajtással etették, amitől szőrük fényes lett."
             },
@@ -1674,10 +1836,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Pimpinella_anisum._An%C3%ADs.jpg",
                 drog: "Anisi fructus",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok", "Kumarinok"],
-                terapia: ["Légutak", "Emésztőrendszer", "Női bajok"],
+                terapia: ["Légutak", "Emésztőrendszer", "Nőgyógyászat"],
                 gyujtes: "Augusztus (érett termés)",
                 hatoanyagok: ["Illóolaj (80-95% transz-anetol, metil-kavikol)", "Kumarinok", "Flavonoidok"],
-                hatas: "Kiváló köptető (serkenti a légúti csillószőrök mozgását), szélhajtó, görcsoldó és tejelválasztást fokozó.",
+                hatas: "Köptető, szélhajtó és görcsoldó; tejelválasztást fokozó hatására a bizonyíték korlátozott.",
                 elkeszites: "Forrázat (frissen megtört termésből, lefedve 10 percig).",
                 hagyomany: "Már Hippokratész is köhögés ellen ajánlotta; a rómaiak lakomák után ánizsos süteményt ('mustaceum') ettek az emésztés segítésére."
             },
@@ -1722,7 +1884,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Matricaria_February_2008-1.jpg",
                 drog: "Chamomillae anthodium",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok", "Kumarinok", "Nyálkaanyagok"],
-                terapia: ["Emésztőrendszer", "Légutak", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Légutak", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Május – Június (teljesen kinyílt fészekvirágzat, száraz időben)",
                 hatoanyagok: ["Illóolaj (alfa-bizabolol, matricinból képződő kamazulén)", "Flavonoidok (apigenin)", "Kumarinok (herniarin, umbelliferon)", "Nyálkaanyag"],
                 hatas: "Sokoldalú gyulladáscsökkentő, görcsoldó, szélhajtó, nyálkahártya-védő, antibakteriális és sebgyógyító.",
@@ -1754,10 +1916,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Anethum_graveolens_001.JPG",
                 drog: "Anethi fructus / herba",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok", "Kumarinok"],
-                terapia: ["Emésztőrendszer", "Női bajok"],
+                terapia: ["Emésztőrendszer", "Nőgyógyászat"],
                 gyujtes: "Június – Július (hajtás), Augusztus – Szeptember (érett termés)",
                 hatoanyagok: ["Illóolaj (karvon, limonén, dillapiol)", "Flavonoidok", "Kumarinok"],
-                hatas: "Szélhajtó, görcsoldó, emésztésjavító, antibakteriális és szoptatós anyáknál tejelválasztást serkentő.",
+                hatas: "Szélhajtó, görcsoldó és emésztésjavító; tejelválasztást serkentő hatására a bizonyíték korlátozott.",
                 elkeszites: "Forrázat (a termést felhasználás előtt enyhén meg kell törni, hogy az illóolaj kioldódjon).",
                 hagyomany: "Az ókori római gladiátorok ételébe keverték, mert úgy tartották, erőt és bátorságot ad."
             },
@@ -1789,7 +1951,7 @@
                 terapia: ["Légutak", "Emésztőrendszer"],
                 gyujtes: "Június – Augusztus (virágzó hajtás)",
                 hatoanyagok: ["Illóolaj (pinokamfon, izopinokamfon)", "Cseranyagok (rozmaringsav)", "Flavonoidok (diozmin)", "Marrubiin"],
-                hatas: "Köptető, hörgőtágító, izzadásgátló, vérnyomást enyhén emelő és étvágyjavító.",
+                hatas: "Hagyományosan köptetőként és étvágyjavítóként használják.",
                 elkeszites: "Forrázat (1 teáskanál/csésze). Magas vérnyomás és epilepszia esetén kerülni kell!",
                 hagyomany: "Már a Bibliában is említett szent tisztító növény; a középkori kolostorkertek nélkülözhetetlen gyógyfűve."
             },
@@ -1805,7 +1967,7 @@
                 terapia: ["Légutak", "Szájüreg és torok", "Emésztőrendszer"],
                 gyujtes: "Május – Július (virágzó hajtás)",
                 hatoanyagok: ["Illóolaj (timol, karvakrol)", "Rozmaringsav", "Flavonoidok", "Triterpének"],
-                hatas: "Az egyik legerősebb természetes fertőtlenítő, köptető, hörgőgörcsoldó és emésztésserkentő.",
+                hatas: "Köptető és hörgőgörcsoldó; timoltartalma laboratóriumi körülmények között antibakteriális.",
                 elkeszites: "Forrázat (1 teáskanál/csésze, lefedve 10 percig). Pajzsmirigy-alulműködés esetén nagy adagban óvatosság ajánlott.",
                 hagyomany: "Neve a görög 'thümosz' (bátorság, erő) szóból származik; a lovagok pajzsára kakukkfű-ágat hímeztek."
             },
@@ -1821,7 +1983,7 @@
                 terapia: ["Szív- és érrendszer", "Máj- és eperendszer", "Emésztőrendszer"],
                 gyujtes: "Június – Július (virágzás előtt, kesztyűben!)",
                 hatoanyagok: ["Rutin (flavonoid-glikozid, akár 2%)", "Illóolaj (metil-nonil-keton)", "Furanokumarinok (bergaptén)", "Kinolin-alkaloidok"],
-                hatas: "Hajszálér-erősítő, vérnyomáscsökkentő, simaizom-görcsoldó és epehajtó.",
+                hatas: "Hagyományosan görcsoldó és epehajtó; vérnyomásra gyakorolt hatása nem bizonyított, használata fokozott óvatosságot igényel.",
                 elkeszites: "Forrázat (csipetnyi mennyiség). Terhesség alatt szigorúan TILOS (vetélést okoz!), érintése pedig napsütésben súlyos bőrgyulladást (fotodermatitiszt) vált ki!",
                 hagyomany: "Az ókori Rómában a festők és vésnökök rutát ettek a látásuk élesítésére; innen ered a rutin (P-vitamin) elnevezése is."
             },
@@ -1882,7 +2044,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Calendula_officinalis,_pot_marigold.JPG",
                 drog: "Calendulae flos",
                 hatoanyagCsoportok: ["Flavonoidok", "Szaponinok", "Illóolajok"],
-                terapia: ["Bőr és nyálkahártya", "Külsőleges", "Emésztőrendszer"],
+                terapia: ["Bőr és nyálkahártya", "Külsőleges alkalmazás", "Emésztőrendszer"],
                 gyujtes: "Június – Szeptember (teljesen kinyílt narancssárga virágzat)",
                 hatoanyagok: ["Triterpén-szaponinok (kalendulozidok)", "Flavonoidok", "Karotinoidok", "Illóolaj"],
                 hatas: "Hámosító, sebgyógyító, gyulladáscsökkentő, gombaellenes; belsőleg gyomor- és nyombélfekély esetén védő hatású.",
@@ -1901,7 +2063,7 @@
                 terapia: ["Húgyutak"],
                 gyujtes: "Július – Szeptember (virágzó felső hajtásvég)",
                 hatoanyagok: ["Flavonoidok (rutin, kvercitrin, leikarpozid)", "Triterpén-szaponinok", "Fenolglikozidok", "Illóolaj"],
-                hatas: "Az egyik leghatékonyabb vesekímélő vízhajtó, gyulladáscsökkentő és görcsoldó vesehomok, vesekő-megelőzés és húgyúti fertőzések esetén.",
+                hatas: "Hagyományosan vízhajtó átöblítő teákban, húgyúti panaszok kiegészítő kezelésére; vesekő megelőzésére nem bizonyított.",
                 elkeszites: "Forrázat (1-2 teáskanál/csésze, bőséges folyadékbevitel mellett). Szív- vagy veseelégtelenség okozta ödéma esetén ellenjavallt!",
                 hagyomany: "Tudományos neve ('Solidago' = szilárdítani, összeforrasztani) onnan ered, hogy a középkorban sebgyógyító növényként is nagy becsben tartották."
             },
@@ -1914,7 +2076,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Snijboon_peulen_Phaseolus_vulgaris.jpg",
                 drog: "Phaseoli pericarpium (legumen)",
                 hatoanyagCsoportok: ["Flavonoidok", "Szaponinok", "Poliszacharidok"],
-                terapia: ["Húgyutak", "Anyagcsere", "Szív- és érrendszer"],
+                terapia: ["Húgyutak", "Anyagcsere"],
                 gyujtes: "Augusztus – Szeptember (mag nélküli, érett, szárított hüvelyhéj)",
                 hatoanyagok: ["Flavonoidok", "Káliumsók", "Trigonellin és krómvegyületek", "Növényi rostok és szaponinok"],
                 hatas: "Kíméletes vizelethajtó (húgyúti átöblítő teákban) és a szénhidrát-anyagcsere kiegészítő támogatója.",
@@ -1930,10 +2092,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:ArctiumLappa1.jpg",
                 drog: "Bardanae radix",
                 hatoanyagCsoportok: ["Poliszacharidok", "Keserűanyagok", "Illóolajok"],
-                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Anyagcsere", "Bőr és nyálkahártya", "Külsőleges", "Húgyutak"],
+                terapia: ["Bőr és nyálkahártya", "Külsőleges alkalmazás", "Húgyutak"],
                 gyujtes: "Ősz (elsőéves növény gyökere)",
                 hatoanyagok: ["Inulin (akár 45-50%)", "Poliacetilének (arktiin - antibakteriális)", "Keserűanyagok", "Nyálkaanyag"],
-                hatas: "Vértisztító, epe- és vízhajtó, vércukorszint-csökkentő (inulin); külsőleg ekcéma, pikkelysömör és hajhullás ellen kiváló.",
+                hatas: "Hagyományosan vízhajtó átöblítő teákban; külsőleg bőrápolásra használják. Vércukorszintre gyakorolt hatása nem bizonyított.",
                 elkeszites: "Főzet (1 evőkanál aprított gyökér/csésze, 5-10 perc forralás), vagy bojtorjángyökér-olaj fejbőrre.",
                 hagyomany: "Horoggal ellátott fészekpikkelyei adták az ötletet a tépőzár feltalálásához."
             },
@@ -2013,7 +2175,7 @@
                 terapia: ["Húgyutak", "Máj- és eperendszer"],
                 gyujtes: "Július – Augusztus (a megtermékenyítés előtti, még üde bibeszálak)",
                 hatoanyagok: ["Káliumsók", "Szaponinok", "Flavonoidok (maizin)", "Cseranyagok", "Allantoin", "K-vitamin"],
-                hatas: "Kiváló, kíméletes vízhajtó (húgyúti homok, hólyaghurut és ödéma esetén), enyhe epehajtó.",
+                hatas: "Hagyományosan vízhajtó átöblítő teákban és enyhe epehajtóként használják; ödéma esetén orvosi kivizsgálás szükséges.",
                 elkeszites: "Forrázat (1 evőkanál aprított bibeszál/csésze, napi 2-3 alkalommal).",
                 hagyomany: "A közép-amerikai indián kultúrák szent növénye; a bibeszálat húgyúti és vesebántalmakra már évszázadok óta alkalmazzák."
             },
@@ -2042,7 +2204,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Ribwort_600.jpg",
                 drog: "Plantaginis lanceolatae folium",
                 hatoanyagCsoportok: ["Nyálkaanyagok", "Cseranyagok", "Flavonoidok", "Keserűanyagok"],
-                terapia: ["Légutak", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Légutak", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Május – Szeptember (ép, foltmentes levelek, gyorsan szárítva, nehogy megbarnuljanak!)",
                 hatoanyagok: ["Nyálkaanyagok", "Iridoid-glikozidok (aukubin, katalpol - antibakteriális)", "Kovasav", "Cseranyagok", "Flavonoidok"],
                 hatas: "Kiváló nyálkahártya-bevonó, köhögéscsillapító, légúti fertőtlenítő; külsőleg rovarcsípésre, sebekre vérzéscsillapító.",
@@ -2058,7 +2220,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Linum_usitatissimum_20230402.jpg",
                 drog: "Lini semen",
                 hatoanyagCsoportok: ["Nyálkaanyagok", "Poliszacharidok"],
-                terapia: ["Emésztőrendszer", "Anyagcsere", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Anyagcsere", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Augusztus (érett toktermésből kicsépelt mag)",
                 hatoanyagok: ["Nyálkaanyagok (3-10% a maghéjban)", "Zsíros olaj (30-40%, alfa-linolénsav - omega-3)", "Lignánok (fitoösztrogének)", "Fehérjék"],
                 hatas: "Kíméletes térfogatnövelő hashajtó, gyomor- és bélnyálkahártya-védő; külsőleg meleg pépes borogatásként kelésekre.",
@@ -2090,10 +2252,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Lavandula_angustifolia_lavender_Lavendel_05.jpg",
                 drog: "Lavandulae flos",
                 hatoanyagCsoportok: ["Illóolajok", "Cseranyagok", "Flavonoidok", "Kumarinok"],
-                terapia: ["Idegrendszer", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Idegrendszer", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Július (a virágzás kezdetén, amikor az alsó virágok kinyíltak)",
                 hatoanyagok: ["Illóolaj (linalil-acetát, linalool - kámfort alig tartalmaz!)", "Rozmaringsav", "Kumarinok", "Flavonoidok"],
-                hatas: "Nyugtató, szorongásoldó, elalvást segítő, ideges gyomorpanaszokat enyhítő és antibakteriális.",
+                hatas: "Nyugtató és elalvást segítő; standardizált levendulaolaj-készítmények szorongás esetén is vizsgálat alatt állnak.",
                 elkeszites: "Forrázat (1 teáskanál virág/csésze, lefedve 10 percig) vagy illóolajként párologtatva / fürdővízbe.",
                 hagyomany: "Neve a latin 'lavare' (mosni) igéből ered, mivel a rómaiak fürdővizüket illatosították vele; a tihanyi levendulás alapfaja."
             },
@@ -2106,10 +2268,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Valeriana_officinalis_inflorescence_-_Niitv%C3%A4lja.jpg",
                 drog: "Valerianae radix",
                 hatoanyagCsoportok: ["Illóolajok", "Keserűanyagok", "Alkaloidok"],
-                terapia: ["Idegrendszer", "Szív- és érrendszer"],
+                terapia: ["Idegrendszer"],
                 gyujtes: "Ősz (gyökértörzs és járulékos gyökerek)",
                 hatoanyagok: ["Szeszkviterpének (valerénsav - gátolja a GABA lebomlását)", "Valepotriátok", "Illóolaj (bornil-acetát)", "Lignánok"],
-                hatas: "Természetes nyugtató, feszültségoldó, elalvást segítő (nappali álmosság nélkül) és ideges szívpanaszokat csillapító.",
+                hatas: "Nyugtató és elalvást segítő hatását vizsgálják, az eredmények vegyesek; álmosságot okozhat.",
                 elkeszites: "Hideg vizes áztatással (12 óra) vagy alacsony hőfokú forrázással (forralni tilos, mert elbomlanak a hatóanyagok!).",
                 hagyomany: "Jellegzetes szagát a száradáskor felszabaduló izovaleriánsav adja, amely ellenállhatatlanul vonzza a macskákat."
             },
@@ -2122,7 +2284,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Origanum_majorana_002.JPG",
                 drog: "Majoranae herba",
                 hatoanyagCsoportok: ["Illóolajok", "Cseranyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Légutak", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Légutak", "Külsőleges alkalmazás"],
                 gyujtes: "Július – Szeptember (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Illóolaj (terpinén-4-ol, cisz-szabinénhidrát)", "Rozmaringsav (10%)", "Arbutin", "Flavonoidok"],
                 hatas: "Étvágyjavító, szélhajtó, gyomor- és bélgörcsoldó, epehajtó; külsőleg kenőcsként csecsemők és felnőttek náthájára.",
@@ -2138,7 +2300,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Fert%C5%91di_k%C3%A1rmin_m%C3%A1lna.JPG",
                 drog: "Rubi idaei folium",
                 hatoanyagCsoportok: ["Cseranyagok", "Flavonoidok"],
-                terapia: ["Női bajok", "Szájüreg és torok", "Emésztőrendszer", "Légutak"],
+                terapia: ["Nőgyógyászat", "Szájüreg és torok", "Emésztőrendszer", "Légutak"],
                 gyujtes: "Május – Június (ép, fiatal levelek)",
                 hatoanyagok: ["Ellagitannin cseranyagok", "Flavonoidok", "Szerves savak", "Ásványi anyagok"],
                 hatas: "Enyhe összehúzó, gyulladáscsökkentő és a simaizmok tónusát befolyásoló; hagyományosan női teakeverékekben és enyhe emésztési panaszokra használják.",
@@ -2157,7 +2319,7 @@
                 terapia: ["Máj- és eperendszer", "Emésztőrendszer"],
                 gyujtes: "Augusztus – Szeptember (érett kaszattermés)",
                 hatoanyagok: ["Szilimarin komplex (szilibinin, szilikrisztin, szilidianin - flavonolignánok)", "Zsíros olaj"],
-                hatas: "Májsejt-regeneráló, stabilizálja a májsejtek membránját, gátolja a méreganyagok bejutását és fokozza a fehérjeszintézist.",
+                hatas: "Szilimarinja májvédő hatását vizsgálják; a klinikai bizonyíték vegyes, májbetegségben nem helyettesíti az orvosi kezelést.",
                 elkeszites: "Mivel a szilimarin vízben rosszul oldódik, teának kevésbé hatékony – őrleményként (joghurtba/kefirbe keverve) vagy standardizált kivonatként ajánlott.",
                 hagyomany: "A legenda szerint leveleinek fehér márványozottsága Szűz Mária tejének cseppjeitől származik."
             },
@@ -2186,10 +2348,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Photo_of_Allium_Ursinum,_wild_garlic,_north-west_Hampshire,_UK,_May_2014.jpg",
                 drog: "Allii ursini herba / bulbus",
                 hatoanyagCsoportok: ["Illóolajok", "Flavonoidok"],
-                terapia: ["Szív- és érrendszer", "Anyagcsere", "Emésztőrendszer", "Roborálás és keringés"],
+                terapia: ["Szív- és érrendszer", "Anyagcsere", "Emésztőrendszer", "Általános erősítés"],
                 gyujtes: "Március – Április (virágzás előtt, friss levelek – vigyázat, a mérgező gyöngyvirággal könnyen összetéveszthető!)",
                 hatoanyagok: ["Kéntartalmú vegyületek (alliinból keletkező allicin, ajoén)", "Flavonoidok", "C-vitamin", "Adenozin"],
-                hatas: "Vérnyomáscsökkentő, érelmeszesedést gátló, koleszterinszint-csökkentő és bélfertőtlenítő.",
+                hatas: "Élelmiszerként fogyasztják; vérnyomásra és koleszterinre gyakorolt hatása a fokhagymáénál gyengébben alátámasztott.",
                 elkeszites: "Frissen fogyasztva vagy alkoholos tinktúraként (a szárítás és hőkezelés elpusztítja az allicint!).",
                 hagyomany: "A néphit szerint a téli álomból ébredő barna medvék ezt legelik először, hogy megtisztítsák a gyomrukat és erejüket visszanyerjék."
             },
@@ -2234,7 +2396,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Ulmus_minor_ex_Provence_samarae.jpg",
                 drog: "Ulmi cortex",
                 hatoanyagCsoportok: ["Cseranyagok", "Nyálkaanyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Kora tavasz (fiatal, sima ágak kérge – erdészeti és természetvédelmi szabályok betartásával)",
                 hatoanyagok: ["Cseranyagok", "Nyálkaanyagok", "Flavonoidok", "Fitoszterolok"],
                 hatas: "Összehúzó, nyálkahártya-kímélő és gyulladáscsökkentő; hagyományosan hasmenés, bélhurut és külsőleg bőrkiütések, sebek lemosására használják.",
@@ -2250,10 +2412,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Equisetum_arvense_foliage.jpg",
                 drog: "Equiseti herba",
                 hatoanyagCsoportok: ["Flavonoidok", "Szaponinok"],
-                terapia: ["Húgyutak", "Mozgásszervek", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Húgyutak", "Mozgásszervek", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Augusztus (meddő, zöld nyári hajtások – a mérgező mocsári zsurlótól pontosan el kell különíteni!)",
                 hatoanyagok: ["Kovasav (8-10%, részben vízoldékony szilikátok formájában)", "Flavonoidok (kvercetin, kempferol)", "Szaponinok", "Káliumsók"],
-                hatas: "Kiváló vizelethajtó, kötőszövet-, köröm- és hajerősítő, csontregenerációt segítő és vérzéscsillapító.",
+                hatas: "Hagyományosan vízhajtó átöblítő teákban; kovaföldtartalma miatt kötőszövet-erősítőként is emlegetik, bizonyítéka korlátozott.",
                 elkeszites: "Főzet (10-15 perc főzés szükséges ahhoz, hogy a kovasav kioldódjon a sejtfalakból!).",
                 hagyomany: "Magas kovasav-tartalma miatt régen ónedények és fémek fényesítésére használták ('kannamosófű')."
             },
@@ -2266,11 +2428,11 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:(MHNT)_Hypericum_perforatum_flower_and_buttons.jpg",
                 drog: "Hyperici herba",
                 hatoanyagCsoportok: ["Flavonoidok", "Cseranyagok", "Illóolajok"],
-                terapia: ["Idegrendszer", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Idegrendszer", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június vége – Július (teljes virágzásban, a felső 20-25 cm-es hajtás)",
                 hatoanyagok: ["Hipericin, pszeudohipericin (naftodiantronok - vörös festékanyag)", "Hiperforin (floroglucin-származék)", "Flavonoidok (hiperozid, rutin)"],
-                hatas: "Enyhe és középsúlyos depresszió, szorongás elleni (szerotonin-, dopamin- és noradrenalin-visszavétel gátló); olaja sebgyógyító és égési sérülésekre kiváló.",
-                elkeszites: "Forrázat vagy olajos kivonat ('orbáncfűolaj'). FONTOS: fényérzékenyítő, és a máj CYP3A4 enzimjét indukálva csökkenti számos gyógyszer (vérhígítók, fogamzásgátlók, szívgyógyszerek) hatását!",
+                hatas: "Standardizált kivonata enyhe–középsúlyos depresszióban bizonyítottan hatásos lehet; a tea nem egyenértékű a kivonattal. Olaját hagyományosan sebekre és égési sérülésekre használják.",
+                elkeszites: "Depresszióra standardizált kivonat formájában vizsgálták, a tea nem egyenértékű vele. Olajos kivonata külsőleg használatos. FONTOS: fényérzékenyítő, és a máj CYP3A4 enzimjét indukálva csökkenti számos gyógyszer (vérhígítók, fogamzásgátlók, szívgyógyszerek) hatását!",
                 hagyomany: "Szent Iván napja körül virágzik; ha a szirmait szétmorzsoljuk, a hipericin miatt vérvörös nedvet enged ('Szent János vére')."
             },
             {
@@ -2282,7 +2444,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Angelica,_Bologna_2.jpg",
                 drog: "Angelicae radix",
                 hatoanyagCsoportok: ["Illóolajok", "Kumarinok", "Keserűanyagok"],
-                terapia: ["Emésztőrendszer", "Idegrendszer", "Roborálás és keringés"],
+                terapia: ["Emésztőrendszer", "Idegrendszer", "Általános erősítés"],
                 gyujtes: "Ősz (első- vagy másodéves növény gyökértörzse)",
                 hatoanyagok: ["Illóolaj (fellandrén, pinén)", "Furanokumarinok (angelicin, bergaptén)", "Keserűanyagok"],
                 hatas: "Erős gyomorerősítő, szélhajtó, görcsoldó, étvágygerjesztő és idegerősítő.",
@@ -2314,7 +2476,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Bombus_lapidarius_-_Melilotus_officinalis_-_Tallinn.jpg",
                 drog: "Meliloti herba",
                 hatoanyagCsoportok: ["Kumarinok", "Flavonoidok", "Szaponinok"],
-                terapia: ["Szív- és érrendszer", "Roborálás és keringés", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Szív- és érrendszer", "Általános erősítés", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Augusztus (virágzó felső hajtások)",
                 hatoanyagok: ["Melilotozidból száradáskor keletkező kumarin (0,4-1%)", "Flavonoidok", "Szaponinok"],
                 hatas: "Vénás és nyirokkeringést javító, ödémacsökkentő, visszérgyulladás- és aranyér-ellenes.",
@@ -2330,7 +2492,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Saponaria-officinalis-flower.jpg",
                 drog: "Saponariae rubrae radix",
                 hatoanyagCsoportok: ["Szaponinok", "Flavonoidok"],
-                terapia: ["Légutak", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Légutak", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Ősz (gyökér és tarack)",
                 hatoanyagok: ["Triterpén-szaponinok (szaporubin, szaponarozid - 5-8%)", "Flavonoidok (szaponarin)"],
                 hatas: "Erős nyákoldó és köptető hurutos légúti megbetegedésekben; külsőleg bőrbetegségek (ekcéma, pikkelysömör) lemosószere.",
@@ -2350,7 +2512,7 @@
                 gyujtes: "Április – Május (virágzó hajtás vagy kifejlett tőlevelek)",
                 hatoanyagok: ["Nyálkaanyagok", "Kovasav (oldható formában)", "Allantoin", "Cseranyagok", "Flavonoidok"],
                 hatas: "Nyálkahártya-bevonó, köhögéscsillapító, rekedtséget enyhítő és légúti regeneráló.",
-                elkeszites: "Forrázat (1-2 teáskanál/csésze, kúraszerűen max. 3-4 hétig).",
+                elkeszites: "Pirrolizidin-alkaloid-tartalma miatt belsőleges használata ma már nem javasolt; májkárosító lehet, várandósságban és szoptatás alatt tilos.",
                 hagyomany: "A szignatúra-tan klasszikus példája: fehéren pettyezett levelei a tüdő szövetére emlékeztetnek, ezért a középkor óta tüdőbajokra adják."
             },
             {
@@ -2362,10 +2524,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Veronica_officinalis-53.jpg",
                 drog: "Veronicae herba",
                 hatoanyagCsoportok: ["Keserűanyagok", "Cseranyagok", "Flavonoidok", "Szaponinok"],
-                terapia: ["Légutak", "Anyagcsere", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Légutak", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Június – Július (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Iridoid-glikozidok (aukubin, katalpol, veronikozid)", "Cseranyagok", "Flavonoidok (luteolin)", "Szaponinok"],
-                hatas: "Légúti hurutoldó, étvágyjavító, emésztést segítő és enyhe koleszterinszint-csökkentő; külsőleg bőrviszketés elleni.",
+                hatas: "Hagyományosan légúti hurutra és emésztési panaszokra; külsőleg bőrviszketés ellen használják.",
                 elkeszites: "Forrázat (1 teáskanál/csésze, napi 2 csésze).",
                 hagyomany: "A 17. században 'európai teának' nevezték és elixírt főztek belőle; a népi gyógyászatban a szellemi frissesség megőrzésére itták."
             },
@@ -2394,7 +2556,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:(MHNT)_Salvia_officinalis_flowers.jpg",
                 drog: "Salviae folium",
                 hatoanyagCsoportok: ["Illóolajok", "Cseranyagok", "Keserűanyagok", "Flavonoidok"],
-                terapia: ["Szájüreg és torok", "Légutak", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Szájüreg és torok", "Légutak", "Emésztőrendszer", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Május – Június (virágzás előtt, fiatal levelek)",
                 hatoanyagok: ["Illóolaj (tujon, cineol, kámfor)", "Rozmaringsav (cseranyag)", "Karnozolsav (keserűanyag)", "Flavonoidok"],
                 hatas: "Erős összehúzó, gyulladáscsökkentő, antibakteriális (torok- és ínygyulladásra), izzadásgátló és emésztésjavító.",
@@ -2442,10 +2604,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:A_Field_of_Shepherd%E2%80%99s-purse.jpg",
                 drog: "Bursae pastoris herba",
                 hatoanyagCsoportok: ["Flavonoidok", "Cseranyagok"],
-                terapia: ["Női bajok", "Szív- és érrendszer"],
+                terapia: ["Nőgyógyászat", "Szív- és érrendszer"],
                 gyujtes: "Április – Szeptember (virágzó és terméses föld feletti hajtás)",
                 hatoanyagok: ["Flavonoidok (diozmin, rutin)", "Biogén aminok (kolin, tiramin)", "Peptidek", "Káliumsók", "Cseranyagok"],
-                hatas: "Méhvérzést csillapító (erős menstruációs vérzés mérséklésére), vérnyomásszabályozó és érfalerősítő.",
+                hatas: "Hagyományosan erős menstruációs vérzés mérséklésére használják; tartós vagy nagyon erős vérzés orvosi kivizsgálást igényel.",
                 elkeszites: "Forrázat (1-2 teáskanál/csésze, napi 2-3 csésze). Terhesség alatt tilos (méhösszehúzó hatású)!",
                 hagyomany: "Szív alakú becőke termései a régi pásztorok tarisznyájára emlékeztetnek; az első világháborúban a vérzéscsillapító anyarozs pótlására használták."
             },
@@ -2461,7 +2623,7 @@
                 terapia: ["Húgyutak"],
                 gyujtes: "Június – Augusztus (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Triterpén-szaponinok (herniariaszaponinok)", "Flavonoidok (kvercetin, izoramnetin)", "Kumarinok (umbelliferon, herniarin)"],
-                hatas: "Kiváló vizelethajtó, húgyúti görcsoldó és vesekő-megelőző (gátolja a húgyúti kristályok összecsapzódását).",
+                hatas: "Hagyományosan vízhajtó átöblítő teákban használják; vesekő megelőzésére nem bizonyított.",
                 elkeszites: "Forrázat (1 teáskanál/csésze, bőséges folyadékfogyasztás mellett).",
                 hagyomany: "Neve a latin 'hernia' (sérv) szóból ered, mert a középkori orvoslásban sérvek kezelésére is alkalmazták."
             },
@@ -2506,7 +2668,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:20140715Filipendula_ulmaria.jpg",
                 drog: "Spiraeae flos / herba",
                 hatoanyagCsoportok: ["Flavonoidok", "Cseranyagok", "Illóolajok"],
-                terapia: ["Mozgásszervek", "Légutak", "Szív- és érrendszer", "Húgyutak", "Láz és fájdalom"],
+                terapia: ["Mozgásszervek", "Légutak", "Láz és fájdalom"],
                 gyujtes: "Június – Augusztus (virágzat és felső hajtás)",
                 hatoanyagok: ["Szalicilát-glikozidok (spiraein, monotropitin - ebből szalicilsav képződik)", "Flavonoidok (spiraeozid)", "Ellagitannin cseranyagok"],
                 hatas: "Természetes lázcsillapító, izzasztó, gyulladáscsökkentő és fájdalomcsillapító (ízületi és meghűléses panaszokra).",
@@ -2522,10 +2684,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Alchemilla-vulgaris-flowers.jpg",
                 drog: "Alchemillae herba",
                 hatoanyagCsoportok: ["Cseranyagok", "Flavonoidok"],
-                terapia: ["Női bajok", "Emésztőrendszer"],
+                terapia: ["Nőgyógyászat", "Emésztőrendszer"],
                 gyujtes: "Május – Augusztus (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Ellagitannin típusú cseranyagok (pedunkulagin, agrimoniin - 6-8%)", "Flavonoidok (kvercetin-glikozidok)"],
-                hatas: "Erős összehúzó, vérzéscsillapító és gyulladáscsökkentő; menstruációs görcsök, erős vérzés és hasmenés ellen kiváló.",
+                hatas: "Összehúzó hatású; hagyományosan menstruációs panaszokra és hasmenésre használják.",
                 elkeszites: "Forrázat (1-2 teáskanál/csésze, napi 2-3 csésze).",
                 hagyomany: "Tudományos neve ('Alchemilla') az alkimistákra utal, akik a levelei csücskén reggelente megjelenő 'égi harmatcseppeket' (guttáció) használták a bölcsek kövének kereséséhez."
             },
@@ -2538,7 +2700,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Rosemary_in_bloom.JPG",
                 drog: "Rosmarini folium",
                 hatoanyagCsoportok: ["Illóolajok", "Cseranyagok", "Keserűanyagok", "Flavonoidok"],
-                terapia: ["Szív- és érrendszer", "Máj- és eperendszer", "Mozgásszervek", "Emésztőrendszer", "Roborálás és keringés", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Mozgásszervek", "Külsőleges alkalmazás"],
                 gyujtes: "Nyár – Ősz (levelek és fiatal hajtások)",
                 hatoanyagok: ["Illóolaj (1,8-cineol, kámfor, alfa-pinén, borneol)", "Rozmaringsav", "Karnozolsav (keserűanyag)", "Flavonoidok"],
                 hatas: "Vérkeringést serkentő (alacsony vérnyomás esetén élénkítő), epehajtó, görcsoldó; külsőleg reumaellenes és hajhagymákat serkentő.",
@@ -2554,7 +2716,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Blackberry_(Rubus_fruticosus).jpg",
                 drog: "Rubi fruticosi folium",
                 hatoanyagCsoportok: ["Cseranyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Légutak", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Légutak", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Május – Június (fiatal, egészséges levelek)",
                 hatoanyagok: ["Ellagitannin típusú cseranyagok (8-14%)", "Flavonoidok (kvercetin, kempferol)", "Gyümölcssavak"],
                 hatas: "Összehúzó, gyulladáscsökkentő, hasmenés elleni, torok- és szájnyálkahártya-öblögető hatású.",
@@ -2570,11 +2732,11 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Augentrost.jpg",
                 drog: "Euphrasiae herba",
                 hatoanyagCsoportok: ["Keserűanyagok", "Cseranyagok", "Flavonoidok"],
-                terapia: ["Szemészet", "Bőr és nyálkahártya", "Külsőleges", "Légutak"],
+                terapia: ["Szemészet", "Bőr és nyálkahártya", "Külsőleges alkalmazás", "Légutak"],
                 gyujtes: "Július – Szeptember (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Iridoid-glikozidok (aukubin, katalpol)", "Cseranyagok", "Flavonoidok (luteolin, apigenin)", "Fenolsavak"],
-                hatas: "Kötőhártya-gyulladás, szemhéjszél-gyulladás, szemfáradtság és könnyezés elleni összehúzó és gyulladáscsökkentő.",
-                elkeszites: "Forrázat (borogatásra és szemlemosásra kizárólag frissen főzve és steril gézen átszűrve, langyosan!).",
+                hatas: "Hagyományosan szemfáradtság borogatására használják; házilag készített főzet nem steril, szemfertőzés gyanúja esetén orvoshoz kell fordulni.",
+                elkeszites: "Hagyományosan borogatásra használják, de a házilag főzött tea nem steril: szembe csepegtetni nem szabad, szemfertőzés gyanúja esetén orvoshoz kell fordulni.",
                 hagyomany: "Már a középkori füveskönyvekben is a szem bajainak első számú gyógyfüveként ('oculus Christi') írták le."
             },
             {
@@ -2589,7 +2751,7 @@
                 terapia: ["Légutak", "Emésztőrendszer", "Immunrendszer"],
                 gyujtes: "Július – Augusztus (virágzó felső hajtások)",
                 hatoanyagok: ["Illóolaj (karvakrol, timol - erős antimikrobiális fenolok)", "Rozmaringsav", "Flavonoidok"],
-                hatas: "Erős antibakteriális és gombaellenes, köptető, köhögéscsillapító, étvágyjavító és emésztést serkentő.",
+                hatas: "Köptető és emésztést serkentő; antibakteriális és gombaellenes hatása főleg laboratóriumi körülmények között igazolt.",
                 elkeszites: "Forrázat (1 teáskanál/csésze, lefedve 10 percig állni hagyni).",
                 hagyomany: "Neve a görög 'orosz' (hegy) és 'ganosz' (öröm) szavakból ered ('a hegyek dísze'); Hippokratész fertőtlenítőként használta."
             },
@@ -2634,7 +2796,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Gentiana_lutea_090705.jpg",
                 drog: "Gentianae radix",
                 hatoanyagCsoportok: ["Keserűanyagok"],
-                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Roborálás és keringés"],
+                terapia: ["Emésztőrendszer", "Máj- és eperendszer", "Általános erősítés"],
                 gyujtes: "Ősz (többéves növény gyökere – csak külföldi termesztésből származó drog!)",
                 hatoanyagok: ["Szekoiridoid keserűanyagok (genciopikrozid 2-3%, amarogencin - a világ egyik legkeserűbb természetes anyaga!)", "Xantonok (gentizin)"],
                 hatas: "Tiszta keserűanyag (amara pura): reflexesen fokozza a nyál-, gyomornedv- és epetermelést, étvágytalanság és emésztési gyengeség ellen kiváló.",
@@ -2650,10 +2812,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Vinca_minor_Nashville.jpg",
                 drog: "Vincae minoris herba",
                 hatoanyagCsoportok: ["Alkaloidok", "Cseranyagok", "Flavonoidok"],
-                terapia: ["Szív- és érrendszer", "Idegrendszer", "Roborálás és keringés"],
+                terapia: ["Szív- és érrendszer", "Idegrendszer", "Általános erősítés"],
                 gyujtes: "Tavasz – Nyár (leveles hajtások)",
                 hatoanyagok: ["Indol-alkaloidok (vinkamin - agyi értágító)", "Cseranyagok", "Flavonoidok", "Urzolsav"],
-                hatas: "Javítja az agyi vérkeringést és oxigénellátást, enyhén csökkenti a vérnyomást (elsősorban gyógyszeripari alapanyag).",
+                hatas: "Alkaloidjai gyógyszeripari alapanyagok; agyi keringésre gyakorolt hatása házilagos készítményben nem bizonyított és nem biztonságos.",
                 elkeszites: "Alkaloidtartalma miatt házilagos teafőzésre nem ajánlott – standardizált készítmények alapanyaga.",
                 hagyomany: "Örökzöld levelei miatt a halhatatlanság és a hűség jelképe; hatóanyagából, a vinkaminból fejlesztették ki a Cavinton hatóanyagát."
             },
@@ -2666,10 +2828,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Armoracia_rusticana.jpg",
                 drog: "Armoraciae recens radix",
                 hatoanyagCsoportok: ["Illóolajok"],
-                terapia: ["Légutak", "Húgyutak", "Mozgásszervek", "Immunrendszer", "Külsőleges"],
+                terapia: ["Légutak", "Húgyutak", "Mozgásszervek", "Immunrendszer", "Külsőleges alkalmazás"],
                 gyujtes: "Ősz – Tavasz (friss karógyökér)",
                 hatoanyagok: ["Mustárolaj-glikozidok (szinigrin, glükonazturtiin - reszeléskor mirozináz enzim hatására allil-izotiocianát szabadul fel!)", "C-vitamin"],
-                hatas: "Erős antibakteriális és vírusellenes ('növényi antibiotikum') légúti és húgyúti fertőzésekben; külsőleg vérbőséget okozó reumaellenes.",
+                hatas: "Csípős mustárolaj-glikozidjai laboratóriumi körülmények között antibakteriálisak; fertőzések kezelésére nem helyettesíti az antibiotikumot. Külsőleg vérbőséget okoz.",
                 elkeszites: "Frissen reszelve (mézzel keverve légúti fertőzésekre) vagy külsőleg rövid ideig borogatásra (hólyaghúzó hatású lehet!).",
                 hagyomany: "A középkori Európában a skorbut megelőzésére és járványok idején fertőtlenítőként fogyasztották."
             },
@@ -2682,7 +2844,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Quercus_robur.jpg",
                 drog: "Quercus cortex",
                 hatoanyagCsoportok: ["Cseranyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Kora tavasz (fiatal, sima ágak kérge – természetvédelmi és erdészeti engedéllyel!)",
                 hatoanyagok: ["Ellagitannin és katekines cseranyagok (10-20%)", "Flavonoidok (kvercetin)", "Triterpének"],
                 hatas: "Erőteljes összehúzó (adsztringens), gyulladáscsökkentő és vérzéscsillapító; belsőleg heveny hasmenésre, külsőleg aranyérre, lábizzadásra és szájüregi öblögetésre.",
@@ -2698,10 +2860,10 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Kaldari_Stellaria_media_01.jpg",
                 drog: "Stellariae herba",
                 hatoanyagCsoportok: ["Szaponinok", "Flavonoidok"],
-                terapia: ["Máj- és eperendszer", "Anyagcsere", "Emésztőrendszer", "Húgyutak", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Húgyutak", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Tavasz – Ősz (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Triterpén-szaponinok", "Flavonoidok (rutin, apigenin-glikozidok)", "C-vitamin", "Kálium", "Kovasav"],
-                hatas: "Epehajtó, koleszterinszint-csökkentő, enyhe vízhajtó és anyagcsere-fokozó; külsőleg bőrviszketés és ekcéma elleni.",
+                hatas: "Hagyományosan enyhe vízhajtóként és külsőleg bőrviszketés ellen használják.",
                 elkeszites: "Forrázat vagy friss salátaként / présnedvként fogyasztva.",
                 hagyomany: "A népi gyógyászatban az epe- és májműködés tavaszi frissítőjeként tartották számon."
             },
@@ -2714,7 +2876,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Aesculus_hippocastanum_fruit.jpg",
                 drog: "Hippocastani semen",
                 hatoanyagCsoportok: ["Szaponinok", "Kumarinok", "Flavonoidok"],
-                terapia: ["Szív- és érrendszer", "Roborálás és keringés", "Külsőleges"],
+                terapia: ["Szív- és érrendszer", "Általános erősítés", "Külsőleges alkalmazás"],
                 gyujtes: "Szeptember – Október (érett mag)",
                 hatoanyagok: ["Eszcin (triterpén-szaponin keverék)", "Eszkulin (kumarin-glikozid)", "Flavonoidok"],
                 hatas: "Erősíti a vénák falát, csökkenti a hajszálerek áteresztőképességét, ödémacsökkentő és visszérgyulladás-gátló.",
@@ -2730,7 +2892,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Chelidonium_majus20100511_10.jpg",
                 drog: "Chelidonii herba",
                 hatoanyagCsoportok: ["Alkaloidok", "Flavonoidok"],
-                terapia: ["Bőr és nyálkahártya", "Külsőleges", "Máj- és eperendszer", "Emésztőrendszer"],
+                terapia: ["Bőr és nyálkahártya", "Külsőleges alkalmazás", "Máj- és eperendszer", "Emésztőrendszer"],
                 gyujtes: "Május – Július (virágzó föld feletti hajtás)",
                 hatoanyagok: ["Izokinolin-alkaloidok (kelidonin, szangvinarin, berberin - több mint 20 alkaloid!)", "Kávésav-származékok", "Flavonoidok"],
                 hatas: "Külsőleg friss narancssárga tejnedve vírusos szemölcsök és tyúkszemek elleni; belsőleg epeúti görcsoldó.",
@@ -2746,7 +2908,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Potentilla_erecta_(root).jpg",
                 drog: "Tormentillae rhizoma",
                 hatoanyagCsoportok: ["Cseranyagok", "Flavonoidok"],
-                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Emésztőrendszer", "Szájüreg és torok", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Ősz vagy Tavasz (gyökértörzs – elvágva vörösre színeződik!)",
                 hatoanyagok: ["Katekines cseranyagok (15-22% - az egyik legmagasabb cseranyagtartalmú hazai drog!)", "Tormentillol", "Flavonoidok"],
                 hatas: "Rendkívül erős összehúzó (adsztringens), heveny hasmenés elleni, vérzéscsillapító és nyálkahártya-gyulladást gátló (szájüreg, fogíny).",
@@ -2778,7 +2940,7 @@
                 imageSource: "https://commons.wikimedia.org/wiki/File:Mixed_onions.jpg",
                 drog: "Allii cepae bulbus",
                 hatoanyagCsoportok: ["Flavonoidok", "Illóolajok", "Poliszacharidok"],
-                terapia: ["Légutak", "Szív- és érrendszer", "Bőr és nyálkahártya", "Külsőleges"],
+                terapia: ["Légutak", "Szív- és érrendszer", "Bőr és nyálkahártya", "Külsőleges alkalmazás"],
                 gyujtes: "Nyár vége – Ősz (érett hagymatest)",
                 hatoanyagok: ["Kéntartalmú vegyületek (propánszulfonsav-származékok, cepaén)", "Flavonoidok (különösen kvercetin a külső héjban)", "Pektin és fruktánok"],
                 hatas: "Légúti hurutoldó és köhögéscsillapító, gyulladáscsökkentő, érrendszert védő; külsőleg rovarcsípésre és helyi irritációra.",
@@ -2826,6 +2988,7 @@
             const cardsGrid = document.getElementById("cardsGrid");
             const searchInput = document.getElementById("searchInput");
             const hatoanyagSelect = document.getElementById("hatoanyagSelect");
+            const bizonyitekSelect = document.getElementById("bizonyitekSelect");
             const terapiaFiltersContainer = document.getElementById("terapiaFilters");
             const resultCount = document.getElementById("resultCount");
             const resetBtn = document.getElementById("resetFilters");
@@ -2837,6 +3000,7 @@
 
             let activeTerapia = "Összes";
             let activeHatoanyag = "Összes";
+            let activeBizonyitek = "Összes";
             let searchQuery = "";
 
             const allChemGroups = Array.from(new Set(
@@ -2852,7 +3016,10 @@
                 btn.className = idx === 0 ? "filter-btn active" : "filter-btn";
                 btn.dataset.type = "terapia";
                 btn.dataset.value = terulet;
-                btn.textContent = terulet;
+                const darabszam = terulet === "Összes"
+                    ? novenyekAdatbazis.length
+                    : novenyekAdatbazis.filter(n => n.terapia.includes(terulet)).length;
+                btn.textContent = `${terulet} (${darabszam})`;
                 btn.addEventListener("click", () => {
                     terapiaFiltersContainer.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
                     btn.classList.add("active");
@@ -2876,8 +3043,14 @@
                     const card = document.createElement("div");
                     card.className = "plant-card";
 
-                    const terapiaTags = noveny.terapia.map(t => `<span class="tag">${t}</span>`).join("");
-                    const chemTags = noveny.hatoanyagCsoportok.map(h => `<span class="tag chem">${h}</span>`).join("");
+                    const szint = bizonyitekSzint(noveny);
+                    const szintClass = szint === "alátámasztott" ? "alatamasztott" : szint === "mérsékelt" ? "mersekelt" : "";
+                    const evidenceBadge = `<span class="evidence-badge ${szintClass}">${BIZONYITEK_CIMKEK[szint]}</span>` +
+                        (BIZTONSAGI_MEGJEGYZESEK[noveny.nev] ? ` <span class="evidence-badge ovatossag">⚠️ Fokozott óvatosság</span>` : "");
+                    const terapiaTags = noveny.terapia.slice(0, 3).map(t => `<span class="tag">${t}</span>`).join("") +
+                        (noveny.terapia.length > 3 ? `<span class="tag">+${noveny.terapia.length - 3} további</span>` : "");
+                    const chemTags = noveny.hatoanyagCsoportok.slice(0, 2).map(h => `<span class="tag chem">${h}</span>`).join("") +
+                        (noveny.hatoanyagCsoportok.length > 2 ? `<span class="tag chem">+${noveny.hatoanyagCsoportok.length - 2}</span>` : "");
 
                     const cardPhoto = noveny.image ? `<img class="plant-photo" src="${noveny.image}" alt="${noveny.nev} (${noveny.latinNev})" loading="lazy" onerror="this.style.display='none'"><div class="photo-credit">Fotó: ${noveny.imageCredit} · ${noveny.imageLicense} · <a href="${noveny.imageSource}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Wikimedia Commons</a></div>` : "";
                     card.innerHTML = `
@@ -2887,6 +3060,7 @@
                             <div class="latin-name">${noveny.latinNev}</div>
                             <div class="drog-name">Drog: ${noveny.drog}</div>
                             <p class="card-effect">${noveny.hatas}</p>
+                            <div>${evidenceBadge}</div>
                         </div>
                         <div class="tags">
                             ${terapiaTags}
@@ -2905,6 +3079,10 @@
                 const filtered = novenyekAdatbazis.filter(n => {
                     const matchTerapia = activeTerapia === "Összes" || n.terapia.includes(activeTerapia);
                     const matchHatoanyag = activeHatoanyag === "Összes" || n.hatoanyagCsoportok.includes(activeHatoanyag);
+                    const matchBizonyitek = activeBizonyitek === "Összes" ||
+                        (activeBizonyitek === "óvatosság"
+                            ? Boolean(BIZTONSAGI_MEGJEGYZESEK[n.nev])
+                            : bizonyitekSzint(n) === activeBizonyitek);
 
                     const matchSearch = !q ||
                         n.nev.toLowerCase().includes(q) ||
@@ -2915,7 +3093,7 @@
                         n.hatoanyagCsoportok.some(c => c.toLowerCase().includes(q)) ||
                         n.hatoanyagok.some(h => h.toLowerCase().includes(q));
 
-                    return matchTerapia && matchHatoanyag && matchSearch;
+                    return matchTerapia && matchHatoanyag && matchBizonyitek && matchSearch;
                 });
 
                 renderCards(filtered);
@@ -2949,6 +3127,12 @@
                     </div>
 
                     <div class="modal-section">
+                        <h4>Bizonyíték és biztonság</h4>
+                        <p><strong>${BIZONYITEK_CIMKEK[bizonyitekSzint(n)]}</strong> – ${BIZONYITEK_LEIRASOK[bizonyitekSzint(n)]}</p>
+                        ${BIZTONSAGI_MEGJEGYZESEK[n.nev] ? `<p>⚠️ <strong>Fokozott óvatosság:</strong> ${BIZTONSAGI_MEGJEGYZESEK[n.nev]}</p>` : ""}
+                    </div>
+
+                    <div class="modal-section">
                         <h4>Elkészítés és ellenjavallatok</h4>
                         <p>${n.elkeszites}</p>
                     </div>
@@ -2968,7 +3152,7 @@
 
                     <div class="modal-section">
                         <h4>1. Egészségügyi felelősségkizárás</h4>
-                        <p>Az oldalon szereplő leírások a hagyományos és racionális népgyógyászati, farmakognóziai és fitoterápiás szakirodalom összegzését adják. Nem helyettesítik orvos, gyógyszerész vagy szakképzett egészségügyi szakember vizsgálatát és tanácsát. Különösen fontos ez várandósság, szoptatás, gyermekkor, krónikus betegség vagy rendszeres gyógyszerszedés esetén.</p>
+                        <p>Az oldalon szereplő leírások a hagyományos és racionális népgyógyászati, farmakognóziai és fitoterápiás szakirodalom összegzését adják. Nem helyettesítik orvos, gyógyszerész vagy szakképzett egészségügyi szakember vizsgálatát és tanácsát. Különösen fontos ez várandósság, szoptatás, gyermekkor, krónikus betegség vagy rendszeres gyógyszerszedés esetén. A növényeknél feltüntetett bizonyítékszint tájékoztató jellegű besorolás az EMA HMPC-monográfiák és a klinikai szakirodalom alapján; a „hagyományos használat” nem jelent bizonyított hatásosságot.</p>
                     </div>
 
                     <div class="modal-section">
@@ -3008,12 +3192,19 @@
                 applyFilters();
             });
 
+            bizonyitekSelect.addEventListener("change", (e) => {
+                activeBizonyitek = e.target.value;
+                applyFilters();
+            });
+
             resetBtn.addEventListener("click", () => {
                 searchQuery = "";
                 searchInput.value = "";
                 activeTerapia = "Összes";
                 activeHatoanyag = "Összes";
+                activeBizonyitek = "Összes";
                 hatoanyagSelect.value = "Összes";
+                bizonyitekSelect.value = "Összes";
                 const buttons = terapiaFiltersContainer.querySelectorAll(".filter-btn");
                 buttons.forEach(b => b.classList.remove("active"));
                 if (buttons[0]) buttons[0].classList.add("active");
