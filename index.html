@@ -486,6 +486,122 @@
             letter-spacing: 0.04em;
         }
 
+
+        /* GYŰJTÉSI NAPTÁR STÍLUSOK */
+        .harvest-calendar {
+            margin-top: 20px;
+        }
+
+        .harvest-calendar-intro {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 14px;
+        }
+
+        .harvest-month-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .harvest-month-btn {
+            background: var(--bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 7px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+        }
+
+        .harvest-month-btn:hover,
+        .harvest-month-btn.active {
+            background: var(--accent-dim);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .harvest-count {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 14px;
+        }
+
+        .harvest-count strong {
+            color: var(--accent);
+        }
+
+        .harvest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+            gap: 16px;
+        }
+
+        .harvest-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, background 0.15s;
+        }
+
+        .harvest-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+            background: var(--card-hover);
+        }
+
+        .harvest-card h4 {
+            font-size: 1.05rem;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .harvest-photo {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            background: var(--card-bg);
+            display: block;
+        }
+
+        .harvest-time {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin: 8px 0 10px;
+        }
+
+        .harvest-time strong {
+            color: var(--accent);
+        }
+
+        .harvest-unknown {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .harvest-unknown-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .harvest-note {
+            margin-top: 16px;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            line-height: 1.55;
+        }
+
         /* KVÍZ STÍLUSOK */
         .quiz-wrapper {
             max-width: 780px;
@@ -975,6 +1091,16 @@
                             <tbody id="lunarUpcomingBody"></tbody>
                         </table>
                     </div>
+                </div>
+
+                <div class="lunar-panel harvest-calendar" id="harvestCalendar">
+                    <h3>🧺 Gyűjtési naptár – mikor mit érdemes gyűjteni</h3>
+                    <p class="harvest-calendar-intro">Válassz hónapot: az adatbázis növényei közül azokat mutatjuk, amelyek gyűjtési ideje az adott hónapra esik. Kártyára kattintva megnyílik a növény részletes adatlapja.</p>
+                    <div id="harvestMonthButtons" class="harvest-month-buttons" role="group" aria-label="Hónapválasztó"></div>
+                    <p id="harvestCount" class="harvest-count"></p>
+                    <div id="harvestGrid" class="harvest-grid"></div>
+                    <div id="harvestUnknown" class="harvest-unknown hidden"></div>
+                    <p class="harvest-note">Az időszakok tájékoztató jellegűek: a tényleges gyűjtési időt az időjárás, a termőhely és a növény fejlettsége (fenológia) módosíthatja. Az évszakkal megjelölt időszakokat hónapokra közelítve jelenítjük meg. Védett fajok és védett területek esetén a gyűjtés tilos vagy engedélyhez kötött lehet – gyűjtés előtt mindig ellenőrizd az aktuális szabályokat.</p>
                 </div>
             </section>
         </div>
@@ -3535,6 +3661,155 @@
                 lunarDateInput.value = formatLocalDateInput(new Date());
                 renderLunarCalendar();
             });
+
+
+            // GYŰJTÉSI NAPTÁR LOGIKA
+            // A gyűjtési időszakot a növények "gyujtes" szövegéből nyerjük ki:
+            // hónapnevek, tartományok (átfordulással is) és évszakszavak alapján.
+            const HONAP_NEVEK = ["Január", "Február", "Március", "Április", "Május", "Június",
+                "Július", "Augusztus", "Szeptember", "Október", "November", "December"];
+
+            function gyujtesHonapok(szoveg) {
+                if (!szoveg) return [];
+                // Ékezetmentesítés és a zárójeles megjegyzések (növényrész, figyelmeztetés) eltávolítása,
+                // hogy az azokban szereplő szavak ne adjanak hamis hónapot.
+                const norm = String(szoveg).toLowerCase()
+                    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                    .replace(/\([^)]*\)/g, " ");
+
+                const honapNevek = {
+                    januar: 1, februar: 2, marcius: 3, aprilis: 4, majus: 5, junius: 6,
+                    julius: 7, augusztus: 8, szeptember: 9, oktober: 10, november: 11, december: 12
+                };
+                const evszakok = { tavasz: [3, 5], nyar: [6, 8], osz: [9, 11], tel: [12, 2] };
+                const minositettEvszakok = {
+                    tavasz: { kora: [3, 4], eleje: [3, 3], keso: [5, 5], vege: [5, 5] },
+                    nyar: { kora: [6, 6], eleje: [6, 6], keso: [8, 8], vege: [8, 8] },
+                    osz: { kora: [9, 9], eleje: [9, 9], keso: [10, 11], vege: [11, 11] },
+                    tel: { kora: [12, 12], eleje: [12, 12], keso: [1, 2], vege: [2, 2] }
+                };
+
+                const tokenMinta = /\b(januar|februar|marcius|aprilis|majus|junius|julius|augusztus|szeptember|oktober|november|december)\b|\b(?:(kora|keso)\s+)?(tavasz|nyar|osz|tel)(?:\s+(eleje|vege))?\b/g;
+                const tokenek = [];
+                let talalat;
+                while ((talalat = tokenMinta.exec(norm)) !== null) {
+                    let span;
+                    if (talalat[1]) {
+                        span = [honapNevek[talalat[1]], honapNevek[talalat[1]]];
+                    } else {
+                        const jelzo = talalat[2] || talalat[4];
+                        span = jelzo ? minositettEvszakok[talalat[3]][jelzo] : evszakok[talalat[3]];
+                    }
+                    tokenek.push({ start: span[0], end: span[1], index: talalat.index, endIndex: talalat.index + talalat[0].length });
+                }
+
+                const honapok = new Set();
+                const hozzaadTartomany = (kezdet, veg) => {
+                    let m = kezdet;
+                    for (let i = 0; i < 12; i++) {
+                        honapok.add(m);
+                        if (m === veg) break;
+                        m = m % 12 + 1;
+                    }
+                };
+
+                for (let i = 0; i < tokenek.length; i++) {
+                    const kezdet = tokenek[i].start;
+                    let veg = tokenek[i].end;
+                    // Kötőjeles tartomány (pl. "Június – Augusztus", "November – Március"):
+                    // a köztes szövegben kötőjel/gondolatjel van.
+                    while (i + 1 < tokenek.length &&
+                           /[-\u2013\u2014]/.test(norm.slice(tokenek[i].endIndex, tokenek[i + 1].index))) {
+                        i++;
+                        veg = tokenek[i].end;
+                    }
+                    hozzaadTartomany(kezdet, veg);
+                }
+                return [...honapok].sort((a, b) => a - b);
+            }
+
+            const gyujtesiHonapokNovenyenkent = new Map(
+                novenyekAdatbazis.map(n => [n, gyujtesHonapok(n.gyujtes)])
+            );
+            const idoszakNelkuliNovenyek = novenyekAdatbazis.filter(
+                n => gyujtesiHonapokNovenyenkent.get(n).length === 0
+            );
+
+            const harvestMonthButtons = document.getElementById("harvestMonthButtons");
+            const harvestCount = document.getElementById("harvestCount");
+            const harvestGrid = document.getElementById("harvestGrid");
+            const harvestUnknown = document.getElementById("harvestUnknown");
+            let selectedHarvestMonth = new Date().getMonth() + 1;
+
+            function renderHarvestCalendar() {
+                harvestMonthButtons.innerHTML = "";
+                HONAP_NEVEK.forEach((nev, idx) => {
+                    const honap = idx + 1;
+                    const darab = novenyekAdatbazis.filter(
+                        n => gyujtesiHonapokNovenyenkent.get(n).includes(honap)
+                    ).length;
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = honap === selectedHarvestMonth ? "harvest-month-btn active" : "harvest-month-btn";
+                    btn.textContent = `${nev} (${darab})`;
+                    btn.setAttribute("aria-pressed", honap === selectedHarvestMonth ? "true" : "false");
+                    btn.addEventListener("click", () => {
+                        selectedHarvestMonth = honap;
+                        renderHarvestCalendar();
+                    });
+                    harvestMonthButtons.appendChild(btn);
+                });
+
+                const gyujtheto = novenyekAdatbazis
+                    .filter(n => gyujtesiHonapokNovenyenkent.get(n).includes(selectedHarvestMonth))
+                    .sort((a, b) => a.nev.localeCompare(b.nev, "hu"));
+
+                harvestCount.innerHTML = `<strong>${HONAP_NEVEK[selectedHarvestMonth - 1]}</strong> hónapban ${gyujtheto.length} növény gyűjthető az adatbázis ${novenyekAdatbazis.length} növénye közül.`;
+
+                harvestGrid.innerHTML = "";
+                if (gyujtheto.length === 0) {
+                    harvestGrid.innerHTML = `<p style="color: var(--text-muted);">Ebben a hónapban az adatbázis alapján nincs gyűjthető növény.</p>`;
+                }
+                gyujtheto.forEach(noveny => {
+                    const card = document.createElement("div");
+                    card.className = "harvest-card";
+                    const szint = bizonyitekSzint(noveny);
+                    const szintClass = szint === "alátámasztott" ? "alatamasztott" : szint === "mérsékelt" ? "mersekelt" : "";
+                    const evidenceBadge = `<span class="evidence-badge ${szintClass}">${BIZONYITEK_CIMKEK[szint]}</span>` +
+                        (BIZTONSAGI_MEGJEGYZESEK[noveny.nev] ? ` <span class="evidence-badge ovatossag">⚠️ Fokozott óvatosság</span>` : "");
+                    const cardPhoto = noveny.image ? `<img class="harvest-photo" src="${noveny.image}" alt="${noveny.nev} (${noveny.latinNev})" loading="lazy" onerror="this.style.display='none'"><div class="photo-credit">Fotó: ${noveny.imageCredit} · ${noveny.imageLicense} · <a href="${noveny.imageSource}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Wikimedia Commons</a></div>` : "";
+                    card.innerHTML = `
+                        ${cardPhoto}
+                        <h4>${noveny.nev}</h4>
+                        <div class="latin-name">${noveny.latinNev}</div>
+                        <div class="drog-name">Drog: ${noveny.drog}</div>
+                        <p class="harvest-time"><strong>Gyűjtési idő:</strong> ${noveny.gyujtes}</p>
+                        <div>${evidenceBadge}</div>
+                    `;
+                    card.addEventListener("click", () => openModal(noveny));
+                    harvestGrid.appendChild(card);
+                });
+
+                if (idoszakNelkuliNovenyek.length > 0) {
+                    harvestUnknown.classList.remove("hidden");
+                    harvestUnknown.innerHTML = `<strong>Időszak-megjelölés nélkül (${idoszakNelkuliNovenyek.length}):</strong> ezeknél a növényeknél a gyűjtési idő szövegéből nem volt hónap kinyerhető, ezért egyik hónapnál sem jelennek meg. Az adatlapjuk innen is megnyitható:` +
+                        `<div class="harvest-unknown-buttons">` +
+                        idoszakNelkuliNovenyek.map(n =>
+                            `<button type="button" class="filter-btn" data-plant-name="${n.nev.replace(/"/g, "&quot;")}">${n.nev}</button>`
+                        ).join("") + `</div>`;
+                    harvestUnknown.querySelectorAll("button[data-plant-name]").forEach(btn => {
+                        btn.addEventListener("click", () => {
+                            const target = novenyekAdatbazis.find(item => item.nev === btn.dataset.plantName);
+                            if (target) openModal(target);
+                        });
+                    });
+                } else {
+                    harvestUnknown.classList.add("hidden");
+                    harvestUnknown.innerHTML = "";
+                }
+            }
+
+            renderHarvestCalendar();
 
             // KVÍZ LOGIKA
             const QUESTIONS_PER_ROUND = 10;
