@@ -876,6 +876,70 @@
             color: var(--accent);
         }
 
+        /* TÁMOGATÁSI SÁV – aranymetszés arányú elrendezés */
+        .support-strip {
+            margin: 22px auto 4px;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.10), rgba(74, 222, 128, 0.08));
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--gold);
+            border-radius: 12px;
+            padding: 18px 22px;
+            display: grid;
+            grid-template-columns: 1.618fr 1fr;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .support-strip h2 {
+            color: var(--gold);
+            font-size: 1.12rem;
+            margin-bottom: 6px;
+        }
+
+        .support-strip p {
+            color: #cbd5e1;
+            font-size: 0.94rem;
+        }
+
+        .support-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .support-actions .secondary-btn {
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .bank-details {
+            background: rgba(15, 23, 19, 0.72);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .bank-details strong {
+            color: var(--text);
+        }
+
+        .account-number {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1.02rem;
+            letter-spacing: 0.4px;
+            color: var(--gold);
+            word-break: break-all;
+        }
+
+        @media (max-width: 760px) {
+            .support-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* LÁBLÉC / JOGI TÁJÉKOZTATÓ */
         .site-footer {
             border-top: 1px solid var(--border);
@@ -973,6 +1037,25 @@
             </div>
         </div>
     </header>
+
+    <div class="container">
+        <section class="support-strip" aria-label="Támogatás">
+            <div>
+                <h2>☕ Támogasd a munkát egy kávé árával</h2>
+                <p>Ezt az oldalt szabadidőmben, saját költségemen készítem és tartom karban. Ha hasznosnak találtad, egy kávé árával támogathatod, hogy több időm jusson a növényekre és az adatbázis bővítésére. Köszönöm!</p>
+            </div>
+            <div class="support-actions">
+                <a href="https://paypal.me/vertesherba" target="_blank" rel="noopener noreferrer" class="secondary-btn">☕ Hívj meg egy kávéra (PayPal)</a>
+                <div class="bank-details">
+                    <strong>Támogatás banki átutalással</strong><br>
+                    Rózsa Tamás József – MBH Bank<br>
+                    <span class="account-number">10102952-39597400-01004002</span><br>
+                    Közlemény: <strong>támogatás</strong>
+                </div>
+                <button type="button" class="secondary-btn" id="copyAccountBtn">📋 Számlaszám másolása</button>
+            </div>
+        </section>
+    </div>
 
     <main class="container">
         <!-- ADATBÁZIS NÉZET -->
@@ -1164,9 +1247,8 @@
         <div class="container">
             <div class="footer-box">
                 <p class="footer-text">
-                    <strong>☕ Támogatás:</strong> Ezt az oldalt szabadidőmben, saját költségemen készítem és tartom karban. Ha hasznosnak találtad, egy kávé árával támogathatod, hogy több időm jusson a növényekre és az adatbázis bővítésére. Köszönöm!
+                    <strong>☕ Támogatás:</strong> PayPal: <a href="https://paypal.me/vertesherba" target="_blank" rel="noopener noreferrer" style="color: var(--gold);">paypal.me/vertesherba</a> · Banki átutalás: Rózsa Tamás József, MBH Bank, <span class="account-number">10102952-39597400-01004002</span>, közlemény: <strong>támogatás</strong>. Köszönöm!
                 </p>
-                <a href="https://paypal.me/vertesherba" target="_blank" rel="noopener noreferrer" class="secondary-btn" style="display:inline-block;text-decoration:none;margin-bottom:1rem;">☕ Hívj meg egy kávéra (PayPal)</a>
                 <p class="footer-text">
                     <strong>Tájékoztató:</strong> Az oldal kizárólag ismeretterjesztő, etnobotanikai, farmakognóziai és kertészeti tananyag, nem minősül orvosi diagnózisnak, terápiának vagy gyógyszerészeti tanácsadásnak. A növények felismerése, gyűjtése, elkészítése és az ellenjavallatok/védettségi szabályok betartása minden esetben a felhasználó saját felelőssége.
                 </p>
@@ -4116,6 +4198,20 @@
                 }
             }
         });
+
+        const copyAccountBtn = document.getElementById('copyAccountBtn');
+        if (copyAccountBtn) {
+            copyAccountBtn.addEventListener('click', async () => {
+                const accountNumber = '10102952-39597400-01004002';
+                try {
+                    await navigator.clipboard.writeText(accountNumber);
+                    copyAccountBtn.textContent = '✅ Számlaszám másolva';
+                } catch (e) {
+                    copyAccountBtn.textContent = accountNumber;
+                }
+                setTimeout(() => { copyAccountBtn.textContent = '📋 Számlaszám másolása'; }, 2500);
+            });
+        }
     </script>
 </body>
 </html>
