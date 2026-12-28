@@ -1034,28 +1034,10 @@
                 <button class="nav-tab active" data-view="databaseView" id="dbTabBtn">📚 Adatbázis</button>
                 <button class="nav-tab" data-view="lunarView" id="lunarTabBtn">🌙 Holdnaptár</button>
                 <button class="nav-tab" data-view="quizView">🧠 Gyógynövény Kvíz</button>
+                <button class="nav-tab" data-view="supportView">☕ Támogatás</button>
             </div>
         </div>
     </header>
-
-    <div class="container">
-        <section class="support-strip" aria-label="Támogatás">
-            <div>
-                <h2>☕ Támogasd a munkát egy kávé árával</h2>
-                <p>Ezt az oldalt szabadidőmben, saját költségemen készítem és tartom karban. Ha hasznosnak találtad, egy kávé árával támogathatod, hogy több időm jusson a növényekre és az adatbázis bővítésére. Köszönöm!</p>
-            </div>
-            <div class="support-actions">
-                <a href="https://paypal.me/vertesherba" target="_blank" rel="noopener noreferrer" class="secondary-btn">☕ Hívj meg egy kávéra (PayPal)</a>
-                <div class="bank-details">
-                    <strong>Támogatás banki átutalással</strong><br>
-                    Rózsa Tamás József – MBH Bank<br>
-                    <span class="account-number">10102952-39597400-01004002</span><br>
-                    Közlemény: <strong>támogatás</strong>
-                </div>
-                <button type="button" class="secondary-btn" id="copyAccountBtn">📋 Számlaszám másolása</button>
-            </div>
-        </section>
-    </div>
 
     <main class="container">
         <!-- ADATBÁZIS NÉZET -->
@@ -1241,14 +1223,31 @@
                 </div>
             </div>
         </div>
+
+        <!-- TÁMOGATÁS NÉZET -->
+        <div id="supportView" class="hidden">
+            <section class="support-strip" aria-label="Támogatás">
+                <div>
+                    <h2>☕ Támogasd a munkát egy kávé árával</h2>
+                    <p>Ezt az oldalt szabadidőmben, saját költségemen készítem és tartom karban. Ha hasznosnak találtad, egy kávé árával támogathatod, hogy több időm jusson a növényekre és az adatbázis bővítésére. Köszönöm!</p>
+                </div>
+                <div class="support-actions">
+                    <a href="https://paypal.me/vertesherba" target="_blank" rel="noopener noreferrer" class="secondary-btn">☕ Hívj meg egy kávéra (PayPal)</a>
+                    <div class="bank-details">
+                        <strong>Támogatás banki átutalással</strong><br>
+                        Rózsa Tamás József – MBH Bank<br>
+                        <span class="account-number">10102952-39597400-01004002</span><br>
+                        Közlemény: <strong>támogatás</strong>
+                    </div>
+                    <button type="button" class="secondary-btn" id="copyAccountBtn">📋 Számlaszám másolása</button>
+                </div>
+            </section>
+        </div>
     </main>
 
     <footer class="site-footer">
         <div class="container">
             <div class="footer-box">
-                <p class="footer-text">
-                    <strong>☕ Támogatás:</strong> PayPal: <a href="https://paypal.me/vertesherba" target="_blank" rel="noopener noreferrer" style="color: var(--gold);">paypal.me/vertesherba</a> · Banki átutalás: Rózsa Tamás József, MBH Bank, <span class="account-number">10102952-39597400-01004002</span>, közlemény: <strong>támogatás</strong>. Köszönöm!
-                </p>
                 <p class="footer-text">
                     <strong>Tájékoztató:</strong> Az oldal kizárólag ismeretterjesztő, etnobotanikai, farmakognóziai és kertészeti tananyag, nem minősül orvosi diagnózisnak, terápiának vagy gyógyszerészeti tanácsadásnak. A növények felismerése, gyűjtése, elkészítése és az ellenjavallatok/védettségi szabályok betartása minden esetben a felhasználó saját felelőssége.
                 </p>
@@ -3174,6 +3173,7 @@
             const databaseView = document.getElementById("databaseView");
             const lunarView = document.getElementById("lunarView");
             const quizView = document.getElementById("quizView");
+            const supportView = document.getElementById("supportView");
 
             navTabs.forEach(tab => {
                 tab.addEventListener("click", () => {
@@ -3183,12 +3183,15 @@
                     databaseView.classList.add("hidden");
                     lunarView.classList.add("hidden");
                     quizView.classList.add("hidden");
+                    supportView.classList.add("hidden");
 
                     if (tab.dataset.view === "databaseView") {
                         databaseView.classList.remove("hidden");
                     } else if (tab.dataset.view === "lunarView") {
                         lunarView.classList.remove("hidden");
                         renderLunarCalendar();
+                    } else if (tab.dataset.view === "supportView") {
+                        supportView.classList.remove("hidden");
                     } else {
                         quizView.classList.remove("hidden");
                         startNewSession();
