@@ -1023,6 +1023,71 @@
             letter-spacing: 0.05em;
             margin-bottom: 4px;
         }
+
+        /* GRÁF NÉZET */
+        .graph-wrapper { margin: 24px 0; }
+        .graph-controls {
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 12px; padding: 16px 20px; margin-bottom: 16px;
+        }
+        .graph-controls h2 { color: var(--accent); font-size: 1.35rem; margin-bottom: 4px; }
+        .graph-controls .subtitle { margin-bottom: 14px; font-size: 0.9rem; }
+        .graph-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .graph-search { flex: 1 1 240px; display: flex; gap: 8px; }
+        .graph-search input {
+            flex: 1; min-width: 0; padding: 10px 14px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg);
+            color: var(--text); font-size: 1rem; outline: none;
+        }
+        .graph-search input:focus { border-color: var(--accent); }
+        .graph-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+        .graph-filter-btn {
+            background: var(--bg); color: var(--text-muted); border: 1px solid var(--border);
+            padding: 8px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .graph-filter-btn .dot {
+            display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+            margin-right: 7px; vertical-align: baseline;
+        }
+        .graph-filter-btn.active { color: var(--text); border-color: var(--accent); background: var(--accent-dim); }
+        .graph-filter-btn:not(.active) { opacity: 0.55; }
+        .graph-stage {
+            position: relative; border: 1px solid var(--border); border-radius: 12px;
+            background: radial-gradient(circle at 50% 45%, #14211a 0%, #0b120e 75%);
+            overflow: hidden;
+        }
+        #graphCanvas { display: block; width: 100%; height: min(72vh, 720px); min-height: 440px; touch-action: none; cursor: grab; }
+        #graphCanvas:active { cursor: grabbing; }
+        .graph-legend {
+            position: absolute; left: 12px; bottom: 12px; display: flex; gap: 14px; flex-wrap: wrap;
+            background: rgba(15, 23, 19, 0.85); border: 1px solid var(--border); border-radius: 8px;
+            padding: 6px 12px; font-size: 0.82rem; color: var(--text-muted); pointer-events: none;
+        }
+        .graph-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+        .graph-hint {
+            position: absolute; right: 12px; bottom: 12px; font-size: 0.82rem; color: var(--text-muted);
+            background: rgba(15, 23, 19, 0.85); border: 1px solid var(--border); border-radius: 8px;
+            padding: 6px 12px; pointer-events: none;
+        }
+        .graph-panel {
+            margin-top: 16px; background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 12px; padding: 18px 20px;
+        }
+        .graph-panel h3 { color: var(--accent); font-size: 1.2rem; margin-bottom: 2px; }
+        .graph-panel .graph-panel-meta { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 10px; }
+        .graph-panel h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 12px 0 6px; }
+        .graph-conn-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .graph-conn-btn {
+            background: var(--bg); color: var(--text); border: 1px solid var(--border);
+            padding: 5px 12px; border-radius: 999px; font-size: 0.88rem; cursor: pointer;
+        }
+        .graph-conn-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .graph-panel-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            #graphCanvas { height: 62vh; min-height: 380px; }
+            .graph-hint { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -1034,6 +1099,7 @@
                 <button class="nav-tab active" data-view="databaseView" id="dbTabBtn">📚 Adatbázis</button>
                 <button class="nav-tab" data-view="lunarView" id="lunarTabBtn">🌙 Holdnaptár</button>
                 <button class="nav-tab" data-view="quizView">🧠 Gyógynövény Kvíz</button>
+                <button class="nav-tab" data-view="graphView">🕸️ Gráf</button>
                 <button class="nav-tab" data-view="supportView">☕ Támogatás</button>
             </div>
         </div>
@@ -1221,6 +1287,41 @@
                         <button id="nextLevelBtn" class="secondary-btn">⬆️ Következő nehézségi szint</button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+
+        <!-- GRÁF NÉZET -->
+        <div id="graphView" class="hidden">
+            <div class="graph-wrapper">
+                <section class="graph-controls">
+                    <h2>🕸️ Kapcsolati gráf</h2>
+                    <p class="subtitle">Növények, terápiás területek és hatóanyagcsoportok kapcsolatai. Kattints egy pontra: kiemelődnek a kapcsolatai. A pontok húzhatók, görgővel vagy két ujjal nagyíthatsz.</p>
+                    <div class="graph-toolbar">
+                        <div class="graph-search">
+                            <input type="text" id="graphSearch" list="graphSearchList" placeholder="Keresés: növény, terápia vagy hatóanyag..." aria-label="Keresés a gráfban">
+                            <datalist id="graphSearchList"></datalist>
+                            <button type="button" class="secondary-btn" id="graphSearchBtn">Keresés</button>
+                        </div>
+                        <div class="graph-filters" role="group" aria-label="Csomóponttípusok szűrése">
+                            <button type="button" class="graph-filter-btn active" data-graph-type="plant"><span class="dot" style="background:#4ade80"></span>Növények</button>
+                            <button type="button" class="graph-filter-btn active" data-graph-type="therapy"><span class="dot" style="background:#60a5fa"></span>Terápiák</button>
+                            <button type="button" class="graph-filter-btn active" data-graph-type="compound"><span class="dot" style="background:#f472b6"></span>Hatóanyagok</button>
+                        </div>
+                        <button type="button" class="secondary-btn" id="graphResetBtn">Nézet visszaállítása</button>
+                    </div>
+                    <p class="subtitle" id="graphStats" style="margin: 12px 0 0;"></p>
+                </section>
+                <div class="graph-stage">
+                    <canvas id="graphCanvas" aria-label="Gyógynövények, terápiák és hatóanyagok kapcsolati gráfja"></canvas>
+                    <div class="graph-legend">
+                        <span><span class="dot" style="background:#4ade80"></span>Növény</span>
+                        <span><span class="dot" style="background:#60a5fa"></span>Terápiás terület</span>
+                        <span><span class="dot" style="background:#f472b6"></span>Hatóanyagcsoport</span>
+                    </div>
+                    <div class="graph-hint">Húzás: mozgatás · Görgő: nagyítás · Kattintás: kiemelés</div>
+                </div>
+                <section class="graph-panel hidden" id="graphPanel" aria-live="polite"></section>
             </div>
         </div>
 
@@ -3174,6 +3275,7 @@
             const lunarView = document.getElementById("lunarView");
             const quizView = document.getElementById("quizView");
             const supportView = document.getElementById("supportView");
+            const graphView = document.getElementById("graphView");
 
             navTabs.forEach(tab => {
                 tab.addEventListener("click", () => {
@@ -3184,6 +3286,7 @@
                     lunarView.classList.add("hidden");
                     quizView.classList.add("hidden");
                     supportView.classList.add("hidden");
+                    graphView.classList.add("hidden");
 
                     if (tab.dataset.view === "databaseView") {
                         databaseView.classList.remove("hidden");
@@ -3192,6 +3295,8 @@
                         renderLunarCalendar();
                     } else if (tab.dataset.view === "supportView") {
                         supportView.classList.remove("hidden");
+                    } else if (tab.dataset.view === "graphView") {
+                        graphView.classList.remove("hidden");
                     } else {
                         quizView.classList.remove("hidden");
                         startNewSession();
@@ -4215,6 +4320,421 @@
                 setTimeout(() => { copyAccountBtn.textContent = '📋 Számlaszám másolása'; }, 2500);
             });
         }
+    </script>
+    <script>
+    // ===== KAPCSOLATI GRÁF (force-directed, külső könyvtár nélkül) =====
+    (function () {
+        const canvas = document.getElementById("graphCanvas");
+        if (!canvas || typeof novenyekAdatbazis === "undefined") return;
+        const ctx = canvas.getContext("2d");
+        const panel = document.getElementById("graphPanel");
+        const statsEl = document.getElementById("graphStats");
+        const searchInput = document.getElementById("graphSearch");
+        const searchList = document.getElementById("graphSearchList");
+        const COLORS = { plant: "#4ade80", therapy: "#60a5fa", compound: "#f472b6" };
+        const TYPE_LABEL = { plant: "Növény", therapy: "Terápiás terület", compound: "Hatóanyagcsoport" };
+
+        // --- Adatok felépítése kizárólag a meglévő adatbázisból ---
+        const nodes = [];
+        const nodeById = new Map();
+        const edges = [];
+        function addNode(id, name, type, plant) {
+            if (!nodeById.has(id)) {
+                const n = { id, name, type, plant: plant || null, x: 0, y: 0, vx: 0, vy: 0, degree: 0, neighbors: new Set() };
+                nodeById.set(id, n); nodes.push(n);
+            }
+            return nodeById.get(id);
+        }
+        novenyekAdatbazis.forEach(p => {
+            const pn = addNode("plant:" + p.nev, p.nev, "plant", p);
+            (p.terapia || []).forEach(t => {
+                const tn = addNode("therapy:" + t, t, "therapy");
+                edges.push({ a: pn, b: tn });
+            });
+            (p.hatoanyagCsoportok || []).forEach(c => {
+                const cn = addNode("compound:" + c, c, "compound");
+                edges.push({ a: pn, b: cn });
+            });
+        });
+        edges.forEach(e => {
+            e.a.degree++; e.b.degree++;
+            e.a.neighbors.add(e.b); e.b.neighbors.add(e.a);
+        });
+        nodes.forEach(n => {
+            n.r = n.type === "plant"
+                ? Math.min(7, 3 + n.degree * 0.35)
+                : 6 + Math.sqrt(n.degree) * 1.7;
+            n.shortName = n.name.replace(/\s*\(.*\)\s*$/, "");
+        });
+        const counts = { plant: 0, therapy: 0, compound: 0 };
+        nodes.forEach(n => counts[n.type]++);
+        const statsText = `${nodes.length} csomópont (${counts.plant} növény, ${counts.therapy} terápiás terület, ${counts.compound} hatóanyagcsoport), ${edges.length} kapcsolat.`;
+        statsEl.textContent = statsText;
+        searchList.innerHTML = nodes.map(n =>
+            `<option value="${n.name.replace(/"/g, "&quot;")}"></option>`).join("");
+
+        // --- Kezdeti elrendezés: terápiák/hatóanyagok középen, növények körülöttük ---
+        const hubs = nodes.filter(n => n.type !== "plant");
+        hubs.forEach((n, i) => {
+            const a = (i / hubs.length) * Math.PI * 2;
+            n.x = Math.cos(a) * 260; n.y = Math.sin(a) * 260;
+        });
+        nodes.filter(n => n.type === "plant").forEach((n, i) => {
+            const a = i * 2.399963; // aranyszög
+            const r = 120 + 26 * Math.sqrt(i);
+            n.x = Math.cos(a) * r; n.y = Math.sin(a) * r;
+        });
+
+        // --- Állapot ---
+        const visibleTypes = { plant: true, therapy: true, compound: true };
+        let scale = 0.75, tx = 0, ty = 0, viewInit = false;
+        let alpha = 1, rafId = null, running = false;
+        let selected = null, hovered = null, dragNode = null;
+        let W = 0, H = 0, DPR = 1;
+
+        function isVisible(n) { return visibleTypes[n.type]; }
+        function highlightNode() { return selected || hovered; }
+
+        function resize() {
+            const rect = canvas.getBoundingClientRect();
+            DPR = Math.min(2, window.devicePixelRatio || 1);
+            W = rect.width; H = rect.height;
+            canvas.width = Math.round(W * DPR);
+            canvas.height = Math.round(H * DPR);
+            if (!viewInit && W > 0) {
+                tx = W / 2; ty = H / 2;
+                scale = Math.min(W, H) < 520 ? 0.5 : 0.75;
+                viewInit = true;
+            }
+            draw();
+        }
+
+        // --- Fizika ---
+        function tick() {
+            const vis = nodes.filter(isVisible);
+            // Taszítás
+            for (let i = 0; i < vis.length; i++) {
+                const a = vis[i];
+                for (let j = i + 1; j < vis.length; j++) {
+                    const b = vis[j];
+                    let dx = a.x - b.x, dy = a.y - b.y;
+                    let d2 = dx * dx + dy * dy;
+                    if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = 1; }
+                    if (d2 > 90000) continue;
+                    const f = (a.type === "plant" && b.type === "plant" ? 900 : 2600) / d2;
+                    const d = Math.sqrt(d2);
+                    const fx = (dx / d) * f, fy = (dy / d) * f;
+                    a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+                }
+            }
+            // Rugók a kapcsolatokon
+            edges.forEach(e => {
+                if (!isVisible(e.a) || !isVisible(e.b)) return;
+                const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y;
+                const d = Math.max(1, Math.hypot(dx, dy));
+                const rest = (e.a.type === "plant" && e.b.type === "plant") ? 60 : 95;
+                const f = (d - rest) * 0.012;
+                const fx = (dx / d) * f, fy = (dy / d) * f;
+                e.a.vx += fx; e.a.vy += fy; e.b.vx -= fx; e.b.vy -= fy;
+            });
+            // Középre húzás + csillapítás
+            vis.forEach(n => {
+                if (n === dragNode) { n.vx = 0; n.vy = 0; return; }
+                n.vx += -n.x * 0.0016; n.vy += -n.y * 0.0016;
+                n.vx *= 0.82; n.vy *= 0.82;
+                n.x += n.vx * alpha; n.y += n.vy * alpha;
+            });
+            alpha *= 0.985;
+            if (alpha < 0.02 && !dragNode) alpha = 0.02;
+        }
+
+        function draw() {
+            if (!W) return;
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+            const hl = highlightNode();
+            const hlSet = hl ? new Set([hl, ...hl.neighbors]) : null;
+            const sx = n => n.x * scale + tx;
+            const sy = n => n.y * scale + ty;
+
+            // Élek
+            edges.forEach(e => {
+                if (!isVisible(e.a) || !isVisible(e.b)) return;
+                const active = hl && (e.a === hl || e.b === hl);
+                ctx.strokeStyle = active ? "rgba(226,232,240,0.75)"
+                    : hl ? "rgba(148,163,184,0.05)" : "rgba(148,163,184,0.16)";
+                ctx.lineWidth = active ? 1.6 : 1;
+                ctx.beginPath();
+                ctx.moveTo(sx(e.a), sy(e.a));
+                ctx.lineTo(sx(e.b), sy(e.b));
+                ctx.stroke();
+            });
+            // Csomópontok
+            nodes.forEach(n => {
+                if (!isVisible(n)) return;
+                const dim = hlSet && !hlSet.has(n);
+                ctx.globalAlpha = dim ? 0.12 : 1;
+                ctx.fillStyle = COLORS[n.type];
+                ctx.beginPath();
+                ctx.arc(sx(n), sy(n), n.r * Math.max(0.7, Math.min(1.4, scale)), 0, Math.PI * 2);
+                ctx.fill();
+                if (n === hl) {
+                    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+            });
+            // Feliratok: hubok mindig, növények nagyításnál/kiemelésnél
+            ctx.textAlign = "center";
+            nodes.forEach(n => {
+                if (!isVisible(n)) return;
+                const inHl = hlSet && hlSet.has(n);
+                const show = n.type !== "plant" || inHl || scale > 1.35;
+                if (!show) return;
+                if (hlSet && !inHl && n.type !== "plant") ctx.globalAlpha = 0.25;
+                ctx.font = (n.type === "plant" ? "11px" : "600 12.5px") + " 'Segoe UI', system-ui, sans-serif";
+                const label = n.type === "plant" ? n.shortName : n.name;
+                const lx = sx(n), ly = sy(n) - n.r - 5;
+                ctx.strokeStyle = "rgba(11,18,14,0.85)"; ctx.lineWidth = 3;
+                ctx.strokeText(label, lx, ly);
+                ctx.fillStyle = n === hl ? "#ffffff" : "#cbd5e1";
+                ctx.fillText(label, lx, ly);
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        function loop() {
+            if (!running) return;
+            tick(); draw();
+            rafId = requestAnimationFrame(loop);
+        }
+        function start() {
+            if (running) return;
+            running = true; resize(); loop();
+        }
+        function stop() {
+            running = false;
+            if (rafId) cancelAnimationFrame(rafId);
+        }
+        function reheat(v) { alpha = Math.max(alpha, v || 0.6); }
+
+        // --- Kijelölés és panel ---
+        function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+        function select(node, center) {
+            selected = node;
+            if (!node) { panel.classList.add("hidden"); panel.innerHTML = ""; draw(); return; }
+            if (center) animateTo(node);
+            const byType = { plant: [], therapy: [], compound: [] };
+            node.neighbors.forEach(m => byType[m.type].push(m));
+            Object.values(byType).forEach(list => list.sort((a, b) => a.name.localeCompare(b.name, "hu")));
+            let html = `<h3>${esc(node.name)}</h3>`;
+            html += `<div class="graph-panel-meta">${TYPE_LABEL[node.type]} · ${node.degree} kapcsolat`;
+            if (node.type === "plant" && typeof bizonyitekSzint === "function") {
+                const szint = bizonyitekSzint(node.plant);
+                html += ` · ${esc((typeof BIZONYITEK_CIMKEK !== "undefined" && BIZONYITEK_CIMKEK[szint]) || szint)}`;
+                if (node.plant.latinNev) html += ` · <em>${esc(node.plant.latinNev)}</em>`;
+            }
+            html += `</div>`;
+            [["therapy", "Terápiás területek"], ["compound", "Hatóanyagcsoportok"], ["plant", "Kapcsolódó növények"]].forEach(([type, label]) => {
+                if (!byType[type].length) return;
+                html += `<h4>${label} (${byType[type].length})</h4><div class="graph-conn-list">` +
+                    byType[type].map(m => `<button type="button" class="graph-conn-btn" data-node-id="${esc(m.id)}">${esc(m.type === "plant" ? m.shortName : m.name)}</button>`).join("") +
+                    `</div>`;
+            });
+            html += `<div class="graph-panel-actions">`;
+            if (node.type === "plant") {
+                html += `<button type="button" class="secondary-btn" id="graphOpenPlant">📚 Adatlap az Adatbázisban</button>`;
+            }
+            html += `<button type="button" class="secondary-btn" id="graphClearSel">Kiemelés törlése</button></div>`;
+            panel.innerHTML = html;
+            panel.classList.remove("hidden");
+            panel.querySelectorAll("[data-node-id]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const target = nodeById.get(btn.dataset.nodeId);
+                    if (target) { visibleTypes[target.type] = true; syncFilterButtons(); select(target, true); }
+                });
+            });
+            const clearBtn = document.getElementById("graphClearSel");
+            if (clearBtn) clearBtn.addEventListener("click", () => select(null));
+            const openBtn = document.getElementById("graphOpenPlant");
+            if (openBtn) openBtn.addEventListener("click", () => {
+                const dbBtn = document.getElementById("dbTabBtn");
+                if (dbBtn) dbBtn.click();
+                const input = document.getElementById("searchInput");
+                if (input) {
+                    input.value = node.shortName;
+                    input.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+                const grid = document.getElementById("cardsGrid");
+                if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            draw();
+        }
+
+        function animateTo(node) {
+            const targetScale = Math.max(scale, 1.1);
+            const startTx = tx, startTy = ty, startScale = scale;
+            const endTx = W / 2 - node.x * targetScale;
+            const endTy = H / 2 - node.y * targetScale;
+            const t0 = performance.now(), dur = 450;
+            function step(t) {
+                const k = Math.min(1, (t - t0) / dur);
+                const e = 1 - Math.pow(1 - k, 3);
+                tx = startTx + (endTx - startTx) * e;
+                ty = startTy + (endTy - startTy) * e;
+                scale = startScale + (targetScale - startScale) * e;
+                draw();
+                if (k < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        // --- Keresés ---
+        function normalize(s) {
+            return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        function doSearch() {
+            const q = normalize(searchInput.value.trim());
+            if (!q) return;
+            let hit = nodes.find(n => normalize(n.name) === q)
+                || nodes.find(n => normalize(n.shortName) === q)
+                || nodes.find(n => normalize(n.name).startsWith(q))
+                || nodes.find(n => normalize(n.name).includes(q));
+            if (!hit) {
+                statsEl.textContent = `Nincs találat erre: „${searchInput.value.trim()}”. Próbáld növény, terápia vagy hatóanyag nevével.`;
+                return;
+            }
+            visibleTypes[hit.type] = true; syncFilterButtons();
+            statsEl.textContent = statsText;
+            select(hit, true);
+        }
+        document.getElementById("graphSearchBtn").addEventListener("click", doSearch);
+        searchInput.addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+        searchInput.addEventListener("change", doSearch);
+
+        // --- Szűrők ---
+        const filterBtns = document.querySelectorAll(".graph-filter-btn");
+        function syncFilterButtons() {
+            filterBtns.forEach(b => b.classList.toggle("active", visibleTypes[b.dataset.graphType]));
+        }
+        filterBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const type = btn.dataset.graphType;
+                visibleTypes[type] = !visibleTypes[type];
+                if (!visibleTypes[type] && selected && selected.type === type) select(null);
+                syncFilterButtons(); reheat(0.5); draw();
+            });
+        });
+        document.getElementById("graphResetBtn").addEventListener("click", () => {
+            select(null);
+            tx = W / 2; ty = H / 2;
+            scale = Math.min(W, H) < 520 ? 0.5 : 0.75;
+            reheat(0.7); draw();
+        });
+
+        // --- Mutatóesemények: húzás, nagyítás, pinch, kattintás ---
+        const pointers = new Map();
+        let panStart = null, downPos = null, moved = false, pinchDist = 0;
+        function toWorld(px, py) { return { x: (px - tx) / scale, y: (py - ty) / scale }; }
+        function nodeAt(px, py) {
+            let best = null, bestD = Infinity;
+            nodes.forEach(n => {
+                if (!isVisible(n)) return;
+                const dx = n.x * scale + tx - px, dy = n.y * scale + ty - py;
+                const d = Math.hypot(dx, dy);
+                const hitR = Math.max(14, n.r * Math.max(0.7, Math.min(1.4, scale)) + 6);
+                if (d < hitR && d < bestD) { best = n; bestD = d; }
+            });
+            return best;
+        }
+        canvas.addEventListener("pointerdown", e => {
+            canvas.setPointerCapture(e.pointerId);
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left, py = e.clientY - rect.top;
+            pointers.set(e.pointerId, { x: px, y: py });
+            moved = false; downPos = { x: px, y: py };
+            if (pointers.size === 2) {
+                const [p1, p2] = [...pointers.values()];
+                pinchDist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                dragNode = null; panStart = null;
+            } else if (pointers.size === 1) {
+                dragNode = nodeAt(px, py);
+                if (!dragNode) panStart = { x: px, y: py, tx, ty };
+                if (dragNode) reheat(0.5);
+            }
+        });
+        canvas.addEventListener("pointermove", e => {
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left, py = e.clientY - rect.top;
+            if (!pointers.has(e.pointerId)) {
+                if (e.pointerType === "mouse") {
+                    const h = nodeAt(px, py);
+                    if (h !== hovered) { hovered = h; canvas.style.cursor = h ? "pointer" : "grab"; draw(); }
+                }
+                return;
+            }
+            pointers.set(e.pointerId, { x: px, y: py });
+            if (downPos && Math.hypot(px - downPos.x, py - downPos.y) > 5) moved = true;
+            if (pointers.size === 2) {
+                const [p1, p2] = [...pointers.values()];
+                const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+                if (pinchDist > 0) zoomAt(mid.x, mid.y, d / pinchDist);
+                pinchDist = d; moved = true;
+            } else if (dragNode) {
+                const w = toWorld(px, py);
+                dragNode.x = w.x; dragNode.y = w.y;
+                dragNode.vx = 0; dragNode.vy = 0;
+                reheat(0.4);
+            } else if (panStart) {
+                tx = panStart.tx + (px - panStart.x);
+                ty = panStart.ty + (py - panStart.y);
+                draw();
+            }
+        });
+        function endPointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left, py = e.clientY - rect.top;
+            const wasDrag = dragNode;
+            pointers.delete(e.pointerId);
+            if (pointers.size < 2) pinchDist = 0;
+            if (!moved && pointers.size === 0) {
+                const hit = nodeAt(px, py);
+                select(hit || null);
+            }
+            if (wasDrag) reheat(0.4);
+            dragNode = null; panStart = null; downPos = null;
+        }
+        canvas.addEventListener("pointerup", endPointer);
+        canvas.addEventListener("pointercancel", endPointer);
+        canvas.addEventListener("pointerleave", () => { if (hovered) { hovered = null; draw(); } });
+        function zoomAt(px, py, factor) {
+            const newScale = Math.max(0.25, Math.min(3.5, scale * factor));
+            const k = newScale / scale;
+            tx = px - (px - tx) * k;
+            ty = py - (py - ty) * k;
+            scale = newScale;
+            draw();
+        }
+        canvas.addEventListener("wheel", e => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            zoomAt(e.clientX - rect.left, e.clientY - rect.top, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+        }, { passive: false });
+
+        window.addEventListener("resize", () => { if (running) resize(); });
+
+        // --- Indítás/leállítás fülváltáskor ---
+        const graphView = document.getElementById("graphView");
+        new MutationObserver(() => {
+            if (graphView.classList.contains("hidden")) stop();
+            else start();
+        }).observe(graphView, { attributes: true, attributeFilter: ["class"] });
+
+        // Teszteléshez és hibakereséshez
+        window.__graphDebug = { nodes, edges, counts, select, doSearch,
+            get selected() { return selected; } };
+    })();
     </script>
 <script data-goatcounter="https://vertesherba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
