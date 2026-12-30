@@ -1091,6 +1091,7 @@
         }
         .graph-panel h3 { color: var(--accent); font-size: 1.2rem; margin-bottom: 2px; }
         .graph-panel .graph-panel-meta { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 10px; }
+        .graph-panel .graph-panel-desc { color: var(--text); line-height: 1.65; max-width: 78ch; margin: 0 0 6px; }
         .graph-panel h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 12px 0 6px; }
         .graph-conn-list { display: flex; flex-wrap: wrap; gap: 6px; }
         .graph-conn-btn {
@@ -4352,6 +4353,42 @@
         const searchList = document.getElementById("graphSearchList");
         const COLORS = { plant: "#4ade80", therapy: "#60a5fa", compound: "#f472b6" };
         const TYPE_LABEL = { plant: "Növény", therapy: "Terápiás terület", compound: "Hatóanyagcsoport" };
+        const NODE_DESCRIPTIONS = {
+            compound: {
+                "Alkaloidok": "Nitrogéntartalmú, többnyire heterociklusos növényi vegyületek, amelyek gyakran erős élettani hatásúak, és a növény védekezésében is szerepet játszanak. Ide tartozik például a koffein és számos gyógyszerhatóanyag előképe is. Mivel hatásuk és mérgezőképességük növényenként és vegyületenként nagyon eltérő, az alkaloidtartalmú drogok fokozott óvatosságot igényelnek.",
+                "Antociánok": "Vízben oldódó flavonoid színanyagok, amelyek a virágok, termések és levelek vörös, lila vagy kék színét adják; árnyalatuk a közeg kémhatásától is függ. Élelmiszerekben természetes színezékként is előfordulnak. Laboratóriumi rendszerekben antioxidáns tulajdonságuk jól leírt, de ebből önmagában nem következik minden, nekik tulajdonított klinikai hatás.",
+                "Antrakinonok": "Kinonvázas vegyületek, amelyek egyes növényekben glikozidok formájában fordulnak elő, és a vastagbélben felszabadulva hashajtó hatást fejthetnek ki. Ilyen drogoknál a görcs, a folyadék- és elektrolitvesztés kockázata miatt a tartós, ellenőrizetlen használat kerülendő. Nem minden antrakinon hat egyformán, ezért a konkrét növény adatlapja az irányadó.",
+                "Cseranyagok": "Polifenolos vegyületek, amelyek fehérjékkel kapcsolódva összehúzó, szárító érzetet keltenek; különösen kérgekben, levelekben és termésekben gyakoriak. Hagyományosan főleg nyálkahártya- és bőrfelületek kezelésében, valamint hasmenéses állapotokban használták őket. Nagy mennyiségben irritálhatják a gyomrot, és egyes gyógyszerek vagy tápanyagok felszívódását is befolyásolhatják.",
+                "Fenolglikozidok": "Fenolos vegyületrészből és cukorrészből felépülő glikozidok; ilyen például az arbutin és a szalicin. A cukorrész lehasadása után keletkező vegyületek adják sok esetben a farmakológiai jelentőséget. Hatásuk és biztonságosságuk erősen függ a konkrét vegyülettől és a növénytől, ezért csoportként nem kezelhetők egységes hatású anyagokként.",
+                "Flavonoidok": "A növényvilágban széles körben elterjedt polifenolok, amelyek a színek kialakításában, a fényvédelemben és a növény védekezésében is részt vesznek. Sok zöldség, gyümölcs, tea és gyógynövény tartalmazza őket, gyakran glikozidok formájában. Kémiai antioxidáns tulajdonságuk jól ismert, de az egyes flavonoidok felszívódása és klinikai jelentősége jelentősen különbözik.",
+                "Illóolajok": "Illékony, jellegzetes illatú vegyületek keverékei, főként terpénekből és rokon aromás anyagokból; vízgőz-desztillációval nyerhetők ki a növényi részekből. A növényben többek között a beporzók vonzásában és a védekezésben játszanak szerepet. Tömény formában bőr- és nyálkahártya-irritációt, allergiás reakciót okozhatnak, ezért nem azonosak a híg növényi teákkal.",
+                "Keserűanyagok": "Kémiailag nem egységes csoport: közös bennük az intenzív keserű íz, amelyet a nyelv keserűreceptorai érzékelnek. Hagyományosan étvágy- és emésztésserkentő készítményekben alkalmazták őket, különösen étkezés előtt. Reflux, gyomorfekély vagy egyes egyéni érzékenységek esetén a keserű drogok panaszt is okozhatnak, ezért itt is a konkrét növény számít.",
+                "Kumarinok": "Benzopironvázas vegyületek, amelyek egyes növények jellegzetes, édeskés illatához is hozzájárulnak. A csoport tagjai nagyon eltérő hatásúak: egyes származékok véralvadással kapcsolatos gyógyszerek alapjai, míg bizonyos furanokumarinok napfénnyel együtt bőrreakciót válthatnak ki. Ezért a „kumarin” megjelölés önmagában nem jelent egységes hatást vagy kockázatot.",
+                "Nyálkaanyagok": "Vízben erősen duzzadó, gélszerű bevonatot képező poliszacharidok, amelyek például mályvafélékben, lándzsás útifűben és lenmagban fordulnak elő. A nyálkahártyán fizikai védőréteget képezhetnek, ezért hagyományosan torok-, köhögés- és emésztőszervi irritáció esetén használják őket. A géles közeg egyes gyógyszerek felszívódását késleltetheti, ezért időbeli elkülönítésre lehet szükség.",
+                "Poliszacharidok": "Sok cukoregységből felépülő, hosszú láncú szénhidrátok; ide tartoznak a növényi rostok és egyes nyálkaanyagok is. A bélben részben fermentálódhatnak, és fizikai tulajdonságaik révén befolyásolhatják a béltartalmat. Egyes poliszacharidokat immunológiai kutatásokban is vizsgálnak, de az eredmények nem vihetők át automatikusan minden poliszacharidtartalmú növényre.",
+                "Szaponinok": "Cukorrészt és vízben kevésbé oldódó aglikont tartalmazó glikozidok, amelyek vizes oldatban habot képeznek. Hagyományosan köptető és tisztító hatású drogokban fordulnak elő, de nagyobb mennyiségben gyomor-bélrendszeri irritációt okozhatnak. Laboratóriumban membránokra gyakorolt hatásuk is ismert; ez nem jelenti azt, hogy szájon át minden szaponinos növény egyformán hatna.",
+                "Szterolok": "A növényi sejthártyák felépítésében részt vevő szteránvázas vegyületek, például a béta-szitoszterol. Élelmiszerekben és növényi olajokban is előfordulnak, és a koleszterin bélből történő felszívódásával versenghetnek. Nem azonosak az emberi szteroidhormonokkal, és jelenlétük önmagában nem jelent hormonális hatást.",
+                "Triterpének": "Harminc szénatomos terpénvázból származó, sokféle szerkezetű vegyületek; egyes szaponinok aglikonjai és számos gyanta- vagy kéregalkotó is ide tartozik. Gyakran keserű ízűek, és a növény védekezésében is szerepet játszhatnak. Farmakológiai tulajdonságaik vegyületenként eltérnek, ezért a csoportnévből önmagában nem következik egységes gyógyhatás."
+            },
+            therapy: {
+                "Anyagcsere": "Az anyagcsere-folyamatokkal, például a vércukor- és zsíranyagcserével hagyományosan kapcsolatba hozott növények gyűjtőterülete.",
+                "Bőr és nyálkahártya": "A bőr, valamint a száj-, torok-, gyomor- és bélnyálkahártya irritációival és ápolásával kapcsolatos hagyományos alkalmazások területe.",
+                "Emésztőrendszer": "Az étvágy, az emésztés, a gyomor-bélrendszeri panaszok és a bélműködés körébe sorolt hagyományos alkalmazások területe.",
+                "Húgyutak": "A vizeletképzéssel és a húgyutak hagyományos támogatásával kapcsolatba hozott növények területe.",
+                "Idegrendszer": "A nyugalommal, alvással, feszültséggel és idegrendszeri közérzettel kapcsolatos hagyományos alkalmazások területe.",
+                "Immunrendszer": "Az immunműködéssel és a fertőzésekkel szembeni védekezéssel hagyományosan kapcsolatba hozott növények területe.",
+                "Külsőleges alkalmazás": "Bőrre vagy nyálkahártyára külsőleg alkalmazott lemosók, borogatások, kenőcsök és fürdők hagyományos területe.",
+                "Láz és fájdalom": "Lázas állapotokkal és különböző fájdalmakkal kapcsolatban hagyományosan használt növények területe.",
+                "Légutak": "Köhögéssel, huruttal, torok- és légúti irritációval kapcsolatos hagyományos alkalmazások területe.",
+                "Mozgásszervek": "Izmokkal, ízületekkel és mozgásszervi panaszokkal hagyományosan kapcsolatba hozott növények területe.",
+                "Máj- és eperendszer": "A máj- és epefunkcióval, valamint az epeürítéssel kapcsolatos hagyományos alkalmazások területe.",
+                "Nőgyógyászat": "A menstruációs ciklussal és nőgyógyászati panaszokkal hagyományosan kapcsolatba hozott növények területe.",
+                "Szemészet": "A szem környékének hagyományos, külsőleges ápolásával kapcsolatos alkalmazások területe.",
+                "Szájüreg és torok": "A szájüreg, az íny és a torok irritációival kapcsolatos hagyományos alkalmazások területe.",
+                "Szív- és érrendszer": "A szívműködéssel, vérnyomással és keringéssel hagyományosan kapcsolatba hozott növények területe.",
+                "Általános erősítés": "Kimerültség, lábadozás és általános erőnlét esetén hagyományosan használt, tonizáló jellegű növények területe."
+            }
+        };
 
         // --- Adatok felépítése kizárólag a meglévő adatbázisból ---
         const nodes = [];
@@ -4554,6 +4591,8 @@
                 if (node.plant.latinNev) html += ` · <em>${esc(node.plant.latinNev)}</em>`;
             }
             html += `</div>`;
+            const description = NODE_DESCRIPTIONS[node.type] && NODE_DESCRIPTIONS[node.type][node.name];
+            if (description) html += `<p class="graph-panel-desc">${esc(description)}</p>`;
             [["therapy", "Terápiás területek"], ["compound", "Hatóanyagcsoportok"], ["plant", "Kapcsolódó növények"]].forEach(([type, label]) => {
                 if (!byType[type].length) return;
                 html += `<h4>${label} (${byType[type].length})</h4><div class="graph-conn-list">` +
