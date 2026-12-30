@@ -986,14 +986,25 @@
             text-align: center;
         }
 
-        .founder-contact a {
+        .founder-contact button {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
             color: #94a3b8;
             text-decoration: underline;
             text-underline-offset: 3px;
+            cursor: pointer;
         }
 
-        .founder-contact a:hover, .founder-contact a:focus {
+        .founder-contact button:hover, .founder-contact button:focus {
             color: var(--accent);
+        }
+
+        .founder-contact .revealed-email {
+            color: #cbd5e1;
+            user-select: all;
+            -webkit-user-select: all;
         }
 
         /* MODAL */
@@ -1400,7 +1411,15 @@
                 <button type="button" id="openLegalBtn" class="secondary-btn">⚖️ Jogi és etikai tudnivalók</button>
             </div>
             <p class="founder-text">Ezt az oldalt Rózsa Tamás József őstermelő, gyógynövénytermesztő kertész készítette 2026-ban, saját gyűjtés, terepi tapasztalat és szakirodalom alapján. A cél egyszerű: hogy aki idetéved, tanuljon valamit a növényekről, vagy kedvet kapjon kimenni a természetbe és a saját szemével megnézni őket. A fotók szabad licencűek, szerzőjük és forrásuk minden képnél szerepel. Az oldal folyamatosan bővül, ahogy a tudásbázis is.</p>
-            <p class="founder-contact"><a href="mailto:vertesihagyomany@gmail.com">E-mail</a></p>
+            <p class="founder-contact"><button type="button" id="revealEmail" aria-label="E-mail cím megjelenítése">E-mail</button></p>
+            <script>
+                document.getElementById("revealEmail").addEventListener("click", function () {
+                    var span = document.createElement("span");
+                    span.className = "revealed-email";
+                    span.textContent = ["vertesihagyomany", "gmail.com"].join("@");
+                    this.replaceWith(span);
+                });
+            </script>
         </div>
     </footer>
 
